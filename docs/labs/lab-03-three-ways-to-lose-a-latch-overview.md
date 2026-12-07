@@ -14,7 +14,7 @@ Package: [`labs/lab-03-three-ways-to-lose-a-latch/`](https://github.com/uoftasic
 ## Before you start
 
 - [Lab 02](../labs/lab-02-rtl-becomes-gates-overview.md) is complete, so the `stat` output will look
-  familiar, and `yosys -V` prints `Yosys 0.68`.
+  familiar, and `yosys -V` prints `Yosys 0.71`.
 - Read [Synthesizable SystemVerilog](../guide/the-hardware-dialect.md),
   [Inferred latches](../guide/the-latch-you-didnt-ask-for.md) and
   [Blocking and non-blocking assignments](../guide/blocking-vs-nonblocking.md).
@@ -25,7 +25,7 @@ SKY130 cell library:
 ```bash
 mod dd103
 cd labs/lab-03-three-ways-to-lose-a-latch
-LIB=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+LIB=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
 ```
 
 From Part 2 on, the design under test is a battery meter. It takes a 2-bit `level` and drives a
@@ -151,9 +151,10 @@ build for each?
 
    ```
    --- bar_comb (exit 1) ---
-   ERROR: Latch inferred for signal `\bar_comb.\bar' from always_comb process ...
+   ERROR: Latch inferred for signal `\bar_comb.\bar [0]' from always_comb process ...
    --- bar_star (exit 0) ---
-   Latch inferred for signal `\bar_star.\bar' from process ...
+   Warning: Latch inferred for signal `\bar_star.\bar [0]' from process ...
+   ...
            5 cells
            2   $_DLATCH_N_
    --- bar_unique (exit 0) ---
@@ -263,7 +264,7 @@ whatever was cheapest.
 
 ## Part 5: Latch area on SKY130
 
-What does `stat` report for latches that never get mapped to a library cell?
+What does `stat` report once the latches are mapped to a library cell?
 
 1. Map the `always @*` version all the way to SKY130 cells:
 
@@ -272,19 +273,18 @@ What does `stat` report for latches that never get mapped to a library cell?
              abc -liberty $LIB; opt_clean; stat -liberty $LIB"
    ```
 
-2. The real SKY130 latch cell is `sky130_fd_sc_hd__dlxtp_1`, at 15.0144 µm² each. Work out
-   what two of them would cost, and compare that with the chip area `stat` reports.
+2. `dfflibmap` maps the two `$_DLATCH_N_` to `sky130_fd_sc_hd__dlxtn_1`, a real SKY130 latch
+   at 15.0144 µm² each. Work out what share of the chip area the two latches take.
 
-You should see that the two `$_DLATCH_N_` are still in the mapped netlist, along with
-`Area for cell type $_DLATCH_N_ is unknown!`, a chip area of `21.270400`, and `0.00%`
-sequential. How does that compare with your step 2 number, and why?
+You should see two `sky130_fd_sc_hd__dlxtn_1` in the mapped netlist, a chip area of `51.299200`,
+and `0.00%` sequential. How does that sequential figure compare with your step 2 number, and why?
 
 <details>
 <summary>Answer</summary>
 
-Two real latches alone would take 30.03 µm², which is more than the whole area `stat` reported.
-The latches stayed as generic `$_DLATCH_N_` cells, which have no entry in the liberty file, so
-`stat` counted their area as zero.
+The two latches take 30.03 µm², about 59 % of the 51.30 µm² total, yet `stat` reports 0.00 %
+sequential. It counts only flip-flops towards that figure, so a design full of latches looks
+purely combinational on the receipt, and you only find the latches by reading the cell names.
 
 </details>
 

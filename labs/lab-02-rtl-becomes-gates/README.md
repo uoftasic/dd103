@@ -6,8 +6,8 @@ This package draws the same module twice in one Yosys session, first with your o
 and then with the SKY130 cell names it was mapped to. The writeup also uses `src/counter.sv` and
 the SKY130 library files directly, outside `make`.
 
-Everything runs inside the workbench image `hpretl/iic-osic-tools:2026.08` (Yosys 0.68,
-graphviz 2.43.0, cairosvg 2.9.0).
+Everything runs inside the workbench image `hpretl/iic-osic-tools:2026.11` (Yosys 0.71,
+graphviz 2.43.0, cairosvg 2.9.1).
 
 ```bash
 cd labs/lab-02-rtl-becomes-gates
@@ -76,7 +76,7 @@ Measured on this image, in points (72 pt = 1 inch):
   directions without any of the cells' logic. Without that line `show` doesn't know which pins
   are outputs, so it draws the arrows on `sum` and `cout` the wrong way round.
 
-## Reference numbers (Yosys 0.68, sky130A)
+## Reference numbers (Yosys 0.71, sky130A)
 
 ```
 === fulladder ===

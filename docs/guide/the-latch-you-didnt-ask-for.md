@@ -21,7 +21,7 @@ That's three cases, but a 2-bit input has four values, so you've forgotten `2'b1
 battery. Yosys doesn't tell you that you forgot a case; instead it prints this:
 
 ```
-ERROR: Latch inferred for signal `\bar_comb.\bar' from always_comb process `\bar_comb.$proc$bar_comb.sv:7$1'.
+ERROR: Latch inferred for signal `\bar_comb.\bar [0]' from always_comb process `\bar_comb.$bar_comb.sv:7$proc$1'.
 ```
 
 and then exits with status 1. The rest of this page explains why the message talks about a latch
@@ -96,21 +96,23 @@ four:
 
 ```
 --- bar_comb (exit 1) ---
-ERROR: Latch inferred for signal `\bar_comb.\bar' from always_comb process `\bar_comb.$proc$bar_comb.sv:7$1'.
+ERROR: Latch inferred for signal `\bar_comb.\bar [0]' from always_comb process `\bar_comb.$bar_comb.sv:7$proc$1'.
 --- bar_star (exit 0) ---
-Latch inferred for signal `\bar_star.\bar' from process `\bar_star.$proc$bar_star.sv:7$1': $auto$proc_dlatch.cc:432:proc_dlatch$29
+Warning: Latch inferred for signal `\bar_star.\bar [0]' from process `\bar_star.$bar_star.sv:7$proc$1': $auto$proc_dlatch.cc:647:proc_dlatch$25
+Warning: Latch inferred for signal `\bar_star.\bar [2:1]' from process `\bar_star.$bar_star.sv:7$proc$1': $auto$proc_dlatch.cc:649:proc_dlatch$48
+Warning: Latch inferred for signal `\bar_star.\bar [3]' from process `\bar_star.$bar_star.sv:7$proc$1': $auto$proc_dlatch.cc:645:proc_dlatch$51
         5 cells
         1   $_ANDNOT_
         1   $_AND_
         2   $_DLATCH_N_
         1   $_XOR_
 --- bar_unique (exit 0) ---
-No latch inferred for signal `\bar_unique.\bar' from process `\bar_unique.$proc$bar_unique.sv:7$1'.
+No latch inferred for signal `\bar_unique.\bar' from process `\bar_unique.$bar_unique.sv:7$proc$1'.
         2 cells
         1   $_ANDNOT_
         1   $_XOR_
 --- bar_fixed (exit 0) ---
-No latch inferred for signal `\bar_fixed.\bar' from process `\bar_fixed.$proc$bar_fixed.sv:7$1'.
+No latch inferred for signal `\bar_fixed.\bar' from process `\bar_fixed.$bar_fixed.sv:7$proc$1'.
         2 cells
         1   $_AND_
         1   $_OR_
@@ -123,10 +125,11 @@ With `always_comb`, Yosys stops. The message starts with `ERROR:` and says "from
 process": you promised combinational logic, the code described sequential logic, and the tool
 caught the mismatch. It exits with code 1 and writes no netlist, so no harm is done.
 
-With `always @*`, Yosys builds the latch and carries on. The sentence is the same, but it has no
-`ERROR:` and no `always_comb`, there is a cell name where the full stop was, and the exit code
-is 0. Your design now has two `$_DLATCH_N_` cells in it, and the only sign of them is one line
-out of the 629 lines printed by that run. To a simulator, `always @*` and `always_comb` describe
+With `always @*`, Yosys builds the latch and carries on. The sentence is the same, but it starts
+with `Warning:` instead of `ERROR:`, it has no `always_comb`, there is a cell name where the full
+stop was, and the exit code is 0. Yosys reports `bar` in three pieces, with one line for each.
+Your design now has two `$_DLATCH_N_` cells in it, and the only sign of
+them is three lines out of the 580 lines printed by that run. To a simulator, `always @*` and `always_comb` describe
 the same circuit, but only `always_comb` makes a promise that the synthesizer can check, which is
 why in this course you never write `always @*`.
 
@@ -206,35 +209,26 @@ correct version is also the smaller one.
 Here is the `always @*` version mapped all the way to SKY130 cells:
 
 ```
-        5    21.27 cells
-        2        -   $_DLATCH_N_
+        5   51.299 cells
         1    6.256   sky130_fd_sc_hd__and2_0
+        2   30.029   sky130_fd_sc_hd__dlxtn_1
         1    6.256   sky130_fd_sc_hd__lpflow_isobufsrc_1
         1    8.758   sky130_fd_sc_hd__xor2_1
 
-   Area for cell type $_DLATCH_N_ is unknown!
-
-   Chip area for module '\bar_star': 21.270400
+   Chip area for module '\bar_star': 51.299200
      of which used for sequential elements: 0.000000 (0.00%)
 ```
 
-Three things are wrong in that report. First, the latches never became SKY130 cells.
-`dfflibmap` maps flip-flops, so it skipped both `$_DLATCH_N_` cells and left them as Yosys's own
-internal cell type, which means they're still in your technology-mapped netlist with a `$` in
-front of their name. As
-[What synthesis does](../guide/synthesis-is-translation.md#leaving-out-dfflibmap) explains, a `$_`
-name in a mapped netlist means that something didn't get built.
+The latches did become real SKY130 cells. In Yosys 0.71, `dfflibmap` maps latches as well as
+flip-flops (its log heading reads `mapping DFF/DLATCH cells`), and it picked
+`sky130_fd_sc_hd__dlxtn_1`, a latch that is transparent while its gate input is low, at
+15.0144 µm² each. The two latches take 30.03 µm², more than the three gates around them put
+together.
 
-Second, the area is wrong, because `21.27 µm²` is the sum of only the three gates. SKY130 does
-have a real latch, `sky130_fd_sc_hd__dlxtp_1`, at 15.0144 µm², and two of those would come to
-30.03 µm², which is more than the number the tool printed for the entire module.
-
-The sequential percentage is worse still. It reads `0.00%` on a module where two of the five
-cells are memory, so the one number on the report that is supposed to tell you there is state in
-the design says there is none.
-
-Every tool later in the flow inherits these problems: place-and-route can't place a cell it
-doesn't recognise, and static timing analysis can't constrain a path it never saw.
+The sequential percentage is still wrong, though. It reads `0.00%` on a module where two of the
+five cells are memory, because `stat` counts only flip-flops towards that figure. The one number
+on the report that is supposed to tell you there is state in the design says there is none, and
+nothing else on the receipt says "latch" unless you read the cell names.
 
 > If you really want a latch, and a handful of real designs do, the keyword is `always_latch`.
 > Yosys builds the same two `$_DLATCH_N_` cells and exits 0 without complaint, because you asked.
@@ -251,13 +245,13 @@ plain English before synthesis starts. On `bar_comb.sv`:
 %Warning-CASEINCOMPLETE: src/bar_comb.sv:8:9: Case values incompletely covered (example pattern 0x3)
     8 |         case (level)
       |         ^~~~
-                         ... For warning description see https://verilator.org/warn/CASEINCOMPLETE?v=5.050
+                         ... For warning description see https://verilator.org/warn/CASEINCOMPLETE?v=5.054
                          ... Use "/* verilator lint_off CASEINCOMPLETE */" and lint_on around source to disable this message.
 %Warning-LATCH: src/bar_comb.sv:7:5: Latch inferred for signal 'bar' (not all control paths of combinational always assign a value)
                                    : ... Suggest use of always_latch for intentional latches
     7 |     always_comb begin
       |     ^~~~~~~~~~~
-                ... For warning description see https://verilator.org/warn/LATCH?v=5.050
+                ... For warning description see https://verilator.org/warn/LATCH?v=5.054
                 ... Use "/* verilator lint_off LATCH */" and lint_on around source to disable this message.
 %Error: Exiting due to 2 warning(s)
 ```

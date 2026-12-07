@@ -10,13 +10,13 @@ We ran every row ourselves, with this command unless the row says otherwise:
 yosys -p "read_verilog -sv f.sv; synth -top f; stat"
 ```
 
-The runs used Yosys 0.68 (`git sha1 38e001a6f`) in `hpretl/iic-osic-tools:2026.08`. The cell
+The runs used Yosys 0.71 (`git sha1 b4c586fd3`) in `hpretl/iic-osic-tools:2026.11`. The cell
 counts are generic Yosys gates from `synth`, before any technology mapping; the `initial` and
 `$display` rows also quote what was left after mapping to SKY130. We give the counts so that
 you can check your own run against them, and so that you can see when a construct costs more
 hardware than you expected.
 
-If `yosys -V` prints a version other than `0.68`, the numbers on this page don't apply to your
+If `yosys -V` prints a version other than `0.71`, the numbers on this page don't apply to your
 runs, so check it before you compare anything:
 
 ```bash
@@ -24,7 +24,7 @@ yosys -V
 ```
 
 ```
-Yosys 0.68 (git sha1 38e001a6f, Release, GNU /usr/bin/c++ 13.3.0)
+Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)
 ```
 
 ## Result column
@@ -78,14 +78,14 @@ If a plain `case` in an `always_comb` block is missing a branch, Yosys refuses t
 
 ```
 ERROR: Latch inferred for signal `\u_case_nodefault.\y' from always_comb process
-       `\u_case_nodefault.$proc$u_case_nodefault.sv:2$1'.
+       `\u_case_nodefault.$u_case_nodefault.sv:2$proc$1'.
 ```
 
 Add `unique` to the same code and it synthesizes to `2 cells`, which do this:
 
 ```verilog
 assign y[0] = s[1] | ~(s[0]);
-assign y[1] = s[0] ^ s[1];
+assign y[1] = s[1] ^ s[0];
 ```
 
 For `s = 2'b11` that logic gives `y = 2'b01`, a value you never wrote. `unique` told
@@ -110,7 +110,7 @@ Yosys does tell you what it did with the `initial`, but only in the log:
 
 ```
 2.2.4. Executing PROC_INIT pass (extract init attributes).
-Found init rule in `\t_initial.$proc$t_initial.sv:18$3'.
+Found init rule in `\t_initial.$t_initial.sv:18$proc$3'.
   Set init value: \count = 4'0000
 ```
 
@@ -146,7 +146,7 @@ end
       |                    ^
 ```
 
-Yosys 0.68 builds it anyway, into 74 cells, against 12 for the legal `d[sel*4 +: 4]` form doing
+Yosys 0.71 builds it anyway, into 74 cells, against 12 for the legal `d[sel*4 +: 4]` form doing
 the same job. So you end up with code that isn't portable to other tools, and with six times the hardware.
 
 Use `+:` and `-:` for slices at a variable position. More generally, if Verilator lints your code

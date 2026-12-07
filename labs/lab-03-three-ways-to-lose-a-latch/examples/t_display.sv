@@ -4,7 +4,7 @@
 // $print cell, which rides all the way through technology mapping and then has
 // no area, because no SKY130 standard cell prints to a terminal.
 //
-//   LIB=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+//   LIB=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
 //   yosys -p "read_verilog -sv t_display.sv; synth -top t_display; \
 //             dfflibmap -liberty $LIB; abc -liberty $LIB; opt_clean; stat -liberty $LIB"
 //

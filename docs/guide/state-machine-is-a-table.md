@@ -211,7 +211,7 @@ This is the `stat` report for the vending machine, mapped to SKY130 with the usu
         2   17.517   sky130_fd_sc_hd__a22o_1
         3   18.768   sky130_fd_sc_hd__and2_0
         5   125.12   sky130_fd_sc_hd__dfrtp_1
-        1   26.275   sky130_fd_sc_hd__dfstp_2
+        1   26.275   sky130_fd_sc_hd__dfstp_1
         1    6.256   sky130_fd_sc_hd__lpflow_inputiso1p_1
         1    6.256   sky130_fd_sc_hd__lpflow_isobufsrc_1
         1    3.754   sky130_fd_sc_hd__nor2_1
@@ -221,7 +221,7 @@ This is the `stat` report for the vending machine, mapped to SKY130 with the usu
 ```
 
 That's seventeen cells and 231.47 µm². The flip-flops are the two `df*` lines, five `dfrtp_1`
-plus one `dfstp_2`, which makes six flip-flops, and together they take 65.41 % of the area, so
+plus one `dfstp_1`, which makes six flip-flops, and together they take 65.41 % of the area, so
 two thirds of this chip is spent remembering where it is.
 
 `dfrtp` stands for D flip-flop, reset, true output, positive edge, and `dfstp` is the same cell
@@ -297,7 +297,7 @@ Here is that trade measured three ways on the same source file:
 | Run | flip-flops | total cells | area | sequential share |
 |---|---|---|---|---|
 | `synth` (default: `auto` chose one-hot) | 6 | 17 | 231.47 µm² | 65.41% |
-| `fsm -encoding binary` | 3 | 20 | 187.68 µm² | 40.00% |
+| `fsm -encoding binary` | 3 | 23 | 190.18 µm² | 39.47% |
 | `synth -nofsm` (register left alone) | 3 | 13 | 137.63 µm² | 54.55% |
 
 Row 3 adds one word to the usual command. Row 2 needs the coarse passes spelled out, because
@@ -309,8 +309,8 @@ Row 3 adds one word to the usual command. Row 2 needs the coarse passes spelled 
 > flag has no effect. If your log has no `Found FSM state register` line, that's what happened.
 
 Now compare the flip-flop and cell counts in the first two rows. Subtracting the flip-flops from
-the total, one-hot has 6 flops and 11 logic cells, and binary has 3 flops and 17 logic cells.
-That's the trade the theory predicts: one-hot spends three more registers to save six decode
+the total, one-hot has 6 flops and 11 logic cells, and binary has 3 flops and 20 logic cells.
+That's the trade the theory predicts: one-hot spends three more registers to save nine decode
 gates.
 
 On SKY130 one-hot comes out behind, because a `dfrtp_1` costs 25.02 µm² and a two-input gate
@@ -330,7 +330,7 @@ branch and run `synth` again, Yosys stops (you'll do this in Lab 05, Part 1, ste
 
 ```
 2.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
-ERROR: Latch inferred for signal `\vending.\dispense' from always_comb process `\vending.$proc$vending.sv:32$1'.
+ERROR: Latch inferred for signal `\vending.\dispense' from always_comb process `\vending.$vending.sv:32$proc$1'.
 ```
 
 Line 32 is where the `always_comb` starts. On some path through your `case`, `dispense` is never

@@ -44,7 +44,7 @@ pip3 list | grep -i lane
 ```
 
 ```
-librelane                      3.1.0.dev3
+librelane                      3.1.0.dev6
 ```
 
 So the command is `librelane`, and it's the only one you'll use in this course.
@@ -59,7 +59,7 @@ librelane --version
 ```
 
 ```
-LibreLane v3.1.0.dev3
+LibreLane v3.1.0.dev6
 
 Copyright ©2025-2026 LibreLane Contributors
 
@@ -113,9 +113,9 @@ Two details show that this was a rename of the same project rather than a fork i
 | you configure | `config.tcl` | `config.json` | `config.json` |
 | you run | `./flow.tcl -design x` | `openlane config.json` | `librelane config.json` |
 | status | maintenance only | renamed | current |
-| latest | 1.0.x | 2.3.1 (Dec 2024) | 3.0.11 (Aug 2026) |
+| latest | 1.0.x | 2.3.1 (Dec 2024) | 3.0.17 (Oct 2026) |
 
-Your image has LibreLane 3.1.0.dev3, released 2 April 2026.
+Your image has LibreLane 3.1.0.dev6, published on 8 November 2026.
 
 ## Reading an old tutorial
 
@@ -132,7 +132,7 @@ though: going from 2.x to 3.x is a major version change, and some configuration 
 or removed. LibreLane won't silently ignore a key it doesn't recognise; it validates your config
 and tells you what's wrong.
 
-If it says `librelane`, check which version it targets. You have 3.1.0.dev3, a pre-release of the
+If it says `librelane`, check which version it targets. You have 3.1.0.dev6, a pre-release of the
 3.1 line, because that's what the pinned image ships. Anything written for 3.0.x still applies,
 since nothing this course uses was renamed between 3.0 and 3.1.
 
@@ -162,7 +162,7 @@ librelane --run-example spm
 ```
 
 ```
-_tkinter.TclError: no files matched glob pattern "/foss/pdks/sky130A/libs.ref/sg13g2_stdcell/lef/*.lef"
+_tkinter.TclError: no files matched glob pattern "/foss/pdks/sky130A/libs.ref/sg13g2_stdcell/techlef/sg13g2_stdcell__nom.tlef"
 ```
 
 This is the `STD_CELL_LIBRARY` trap described in [Getting started](../guide/getting-started.md).

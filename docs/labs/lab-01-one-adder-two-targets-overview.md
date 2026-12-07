@@ -77,14 +77,14 @@ If you haven't set up the workbench, do
    librelane --version
    ```
 
-   You should see `Yosys 0.68 (git sha1 38e001a6f, Release, GNU /usr/bin/c++ 13.3.0)` and a
-   first line of `LibreLane v3.1.0.dev3`. If either version number is different, you aren't
-   running `hpretl/iic-osic-tools:2026.08`, and
+   You should see `Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)` and a
+   first line of `LibreLane v3.1.0.dev6`. If either version number is different, you aren't
+   running `hpretl/iic-osic-tools:2026.11`, and
    [IC101: Launch the noVNC desktop](https://uoftasic.com/ic101/guide/launch-novnc.html) explains
    which image the `workspace` scripts pull. You don't need to check the other tools now, because
    later labs print their versions: `iverilog -V` (`14.0 (devel)`),
-   `verilator --version` (`Verilator 5.050`),
-   `nextpnr-ice40 --version` (`nextpnr-0.11.1-9-gb17408e2`) and `surfer --version`
+   `verilator --version` (`Verilator 5.054`),
+   `nextpnr-ice40 --version` (`nextpnr-0.11.1-121-g15b77f5f`) and `surfer --version`
    (`surfer 0.7.0`).
 
 5. List the lab packages with `ls labs/`.
@@ -128,10 +128,10 @@ bitstream loads.
 
            +----------Local Count, excluding submodules.
            | 
-          28 wires
-          47 wire bits
-          28 public wires
-          47 public wire bits
+          16 wires
+          35 wire bits
+          16 public wires
+          35 public wire bits
            5 ports
           14 port bits
           13 cells
@@ -184,8 +184,8 @@ bitstream loads.
 
    Yosys warns `Wire ripple4.\sum [3] is used but has no driver.`, and gives the same warning for
    `sum [2]`, `sum [1]` and `c [4]` (`c` is the carry chain between the slices), because you
-   deleted the adders that drove them. With nothing driving `c [4]`, `cout` is undriven too, so
-   Yosys warns about `\cout` as well, and only `sum[0]` is left to compute. The synthesis report
+   deleted the adders that drove them. `cout` is assigned from `c [4]`, so it is undriven too, and
+   only `sum[0]` is left to compute. The synthesis report
    now shows `1   SB_LUT4`, and the placement report shows `ICESTORM_LC:       3/   5280`: the
    one LUT plus the same two constant cells.
 
@@ -253,7 +253,7 @@ any 4-input function.
 2. Before that block, where `abc` starts, it loads the cell library and prints a warning:
 
    ```
-   ABC: + read_scl /tmp/yosys-liberty-scl-cache/yosys_merged_951f6b0f.scl
+   ABC: + read_scl /tmp/yosys-liberty-scl-cache-1001/yosys_merged_6c0e0624.scl
    ABC: Warning: Detected 9 multi-output cells (for example, "sky130_fd_sc_hd__fa_1").
    ```
 
@@ -309,7 +309,7 @@ Can you get the adder's area from the area of one full adder?
 1. Synthesize one full adder on its own and read its area:
 
    ```bash
-   LIB=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+   LIB=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
    yosys -p "read_verilog -sv src/fulladder.sv; synth -top fulladder;
              abc -liberty $LIB; opt_clean; stat -liberty $LIB"
    ```
@@ -373,7 +373,7 @@ end
    SKY130 to need for it.
 
 3. Send the same file to SKY130, using the `LIB` you set in Part 6 (set it again if you opened
-   a new terminal). This takes about twelve seconds, because there are twenty-seven thousand
+   a new terminal). This takes about twenty seconds, because there are thirty-two thousand
    cells to map:
 
    ```bash
@@ -385,8 +385,8 @@ end
    enable) by the number of bits in the array.
 
 You should see four `SB_RAM40_4K` on the FPGA side, and on the SKY130 side
-16,384 `sky130_fd_sc_hd__edfxtp_1` and 2,748 `sky130_fd_sc_hd__mux4_2` among 27,684 cells, and a
-chip area of `606554.233600` µm². 16,384 is exactly 2048 × 8, so there is one flip-flop for
+16,384 `sky130_fd_sc_hd__edfxtp_1` and 2,449 `sky130_fd_sc_hd__mux4_2` among 31,907 cells, and a
+chip area of `622039.084800` µm². 16,384 is exactly 2048 × 8, so there is one flip-flop for
 every bit.
 
 Why did the FPGA need four block RAMs where SKY130 needed a flip-flop for every bit?

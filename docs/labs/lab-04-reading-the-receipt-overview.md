@@ -13,7 +13,7 @@ Package: [`labs/lab-04-reading-the-receipt/`](https://github.com/uoftasic/dd103/
 ## Before you start
 
 - You should have finished [Lab 02](../labs/lab-02-rtl-becomes-gates-overview.md), where you
-  watched RTL become SKY130 cells, and `yosys -V` should say `Yosys 0.68`.
+  watched RTL become SKY130 cells, and `yosys -V` should say `Yosys 0.71`.
 - Read [Reading the `stat` report](../guide/reading-stat.md) and
   [Carry delay and static timing](../guide/the-carry-has-to-walk.md).
 
@@ -23,7 +23,7 @@ and point `LIB` at the typical-corner liberty file:
 ```bash
 mod dd103
 cd labs/lab-04-reading-the-receipt
-LIB=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+LIB=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
 ```
 
 All `stat -liberty` does is one piece of arithmetic:
@@ -60,7 +60,7 @@ Where does the area on a `stat` receipt come from?
 2. Look up the unit price of `maj3_1`:
 
    ```bash
-   grep -A200 'cell ("sky130_fd_sc_hd__maj3_1")' $LIB | grep -m1 area
+   zgrep -A200 'cell ("sky130_fd_sc_hd__maj3_1")' $LIB | grep -m1 area
    ```
 
    You should see `area : 10.009600000;`, and the same lookup for `xnor2_1` gives `8.7584`. Use
@@ -105,18 +105,19 @@ How many flip-flops does a design with six bits of state get?
    It prints the receipt first:
 
    ```
-          28  316.554 cells
-           2   15.014   sky130_fd_sc_hd__a21o_1
+          30  316.554 cells
+           1    7.507   sky130_fd_sc_hd__a21o_1
+           1    6.256   sky130_fd_sc_hd__and2_0
            3   11.261   sky130_fd_sc_hd__clkinv_1
            7  175.168   sky130_fd_sc_hd__dfrtp_1
-           1   26.275   sky130_fd_sc_hd__dfstp_2
+           1   26.275   sky130_fd_sc_hd__dfstp_1
            ...
       Chip area for module '\blinker': 316.553600
         of which used for sequential elements: 201.443200 (63.64%)
    ```
 
    Every cell whose name starts with `df` is a flip-flop, so the receipt says there are 8: seven
-   `dfrtp_1` and one `dfstp_2`.
+   `dfrtp_1` and one `dfstp_1`.
 
 4. Read the next block, in which the same target pulls out the part of the synthesis log that
    explains what happened:
@@ -134,7 +135,7 @@ How many flip-flops does a design with six bits of state get?
      11 -> 1---
    ```
 
-   Where did the two extra flip-flops come from, and why is one of them a `dfstp_2`?
+   Where did the two extra flip-flops come from, and why is one of them a `dfstp_1`?
 
    <details>
    <summary>Answer</summary>
@@ -142,7 +143,7 @@ How many flip-flops does a design with six bits of state get?
    Yosys re-encoded `state` as one-hot, which uses one bit per state, so four states take four
    bits. Four state bits plus four counter bits make eight. In one-hot, `IDLE` is `---1`, so the
    low state bit has to come out of reset high, and a flop that resets high is a set flop, which
-   here is the `dfstp_2`. [Reading the `stat`
+   here is the `dfstp_1`. [Reading the `stat`
    report](../guide/reading-stat.md#fsm-re-encoding) walks through both.
 
    </details>
@@ -151,10 +152,10 @@ How many flip-flops does a design with six bits of state get?
    FSM re-encoding off. Read that block:
 
    ```
-          27  264.003 cells
+          27  269.008 cells
            6  150.144   sky130_fd_sc_hd__dfrtp_1
-      Chip area for module '\blinker': 264.003200
-        of which used for sequential elements: 150.144000 (56.87%)
+      Chip area for module '\blinker': 269.008000
+        of which used for sequential elements: 150.144000 (55.81%)
    ```
 
    With re-encoding off, the flip-flop count is the six you predicted. Which encoding gave the
@@ -163,7 +164,7 @@ How many flip-flops does a design with six bits of state get?
    <details>
    <summary>Answer</summary>
 
-   The binary encoding did, at 264.00 µm² against 316.55. One-hot spent two extra flip-flops
+   The binary encoding did, at 269.01 µm² against 316.55. One-hot spent two extra flip-flops
    (50 µm²) to make the decoding cheaper, and on a four-state machine that trade doesn't pay.
    That doesn't mean you should always use `-nofsm`. What you should take from it is that you
    have to go and look at the netlist, because every number you quote comes from it.
@@ -174,7 +175,7 @@ How many flip-flops does a design with six bits of state get?
    expensive:
 
    ```bash
-   for c in dfxtp_1 dfrtp_1 dfstp_2 nor2_1 nand2_1 inv_1; do
+   for c in dfxtp_1 dfrtp_1 dfstp_1 nor2_1 nand2_1 inv_1; do
      echo -n "$c  "; grep -A200 "cell (\"sky130_fd_sc_hd__$c\")" $LIB | grep -m1 area
    done
    ```
@@ -187,7 +188,7 @@ work out the sequential total, and check it against the receipt's `201.443200`.
 
 $$7 \times 25.024 + 1 \times 26.2752 = 201.4432\ \mu\text{m}^2 \quad\text{of}\quad 316.5536$$
 
-So eight cells out of twenty-eight take up 63.64 % of the silicon, and the twenty cells that
+So eight cells out of thirty take up 63.64 % of the silicon, and the twenty-two cells that
 actually decide anything share the other 115.11 µm².
 
 </details>
@@ -200,7 +201,7 @@ What happens to the receipt when one mapping command is missing?
 is `scripts/baseline.ys`, the script `make predict` ran in Part 2, with exactly one line deleted:
 
 ```
-dfflibmap -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+dfflibmap -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
 ```
 
 1. Write down what you expect to break.
@@ -216,16 +217,16 @@ glance:
 
 ```
 yosys scripts/broken.ys -> exit status 0   (yes. zero.)
-       26  105.101 cells
+       29  118.864 cells
    Area for cell type $_DFFE_PN0P_ is unknown!
    Area for cell type $_DFF_PN0_ is unknown!
    Area for cell type $_DFF_PN1_ is unknown!
-   Chip area for module '\blinker': 105.100800
+   Chip area for module '\blinker': 118.864000
      of which used for sequential elements: 0.000000 (0.00%)
 ```
 
-The receipt says 105.10 µm² instead of 316.55, and 0.00 % sequential for a design that is two
-thirds flip-flops. It's short by 211.45 µm², which is 67 % of the design, and yet the run exited
+The receipt says 118.86 µm² instead of 316.55, and 0.00 % sequential for a design that is two
+thirds flip-flops. It's short by 197.69 µm², which is 62 % of the design, and yet the run exited
 with status zero. Why?
 
 <details>
@@ -269,11 +270,11 @@ Which script gives "the" area of `blinker.sv`?
    ```
    file                            cells  flops   area (um^2)   seq %
    ------------------------------------------------------------------
-   blinker_explicit.json              25      6        262.75   57.1%
-   blinker_explicit_nodffe.json       30      8        327.81   61.5%
-   blinker.json                       28      8        316.55   63.6%
-   blinker_flat.json                  28      8        316.55   63.6%
-   blinker_fast.json                  44      8        374.11   53.8%
+   blinker_explicit.json              27      6        270.26   55.6%
+   blinker_explicit_nodffe.json       34      8        341.58   59.0%
+   blinker.json                       30      8        316.55   63.6%
+   blinker_flat.json                  30      8        316.55   63.6%
+   blinker_fast.json                  41      8        359.09   56.1%
    ```
 
 3. The hand-written `explicit.ys` ends up with only six flip-flops, so it lost the FSM somewhere.
@@ -294,7 +295,7 @@ Which script gives "the" area of `blinker.sv`?
    then no longer recognises `state` as a state register. `synth` runs `opt -nodffe -nosdff` at
    that point instead, so that this doesn't happen. Adding those two flags to that one line of
    `explicit.ys` brings the FSM back, and that's the `explicit_nodffe` row: the change on one
-   line is worth two flip-flops and 65.06 µm².
+   line is worth two flip-flops and 71.32 µm².
 
    </details>
 
@@ -307,7 +308,7 @@ Which script gives "the" area of `blinker.sv`?
    fast:     strash / dretime / map
    ```
 
-You should see five areas between 263 and 374 µm², which is a 42 % spread from a single source
+You should see five areas between 270 and 359 µm², which is a 33 % spread from a single source
 file that never changed. Which row is the area of `blinker.sv`?
 
 <details>
@@ -315,7 +316,7 @@ file that never changed. Which row is the area of `blinker.sv`?
 
 None of them is the one correct row. `-flatten` made no difference here because `blinker` has
 no submodules, but on `ripple4` in Part 5 flattening changes everything. The fast script runs
-three ABC commands instead of twelve, and it made the design about 18 % bigger, so you bought
+three ABC commands instead of twelve, and it made the design about 13 % bigger, so you bought
 synthesis runtime with silicon.
 
 The question "how big is it?" has no answer until you add "under which script?". LibreLane
@@ -427,7 +428,7 @@ shows what the file looks like.
 
    ```
    blinker.json
-     cells      : 28
+     cells      : 30
      flip-flops : 8
      area       : 316.55 um^2
      sequential : 201.44 um^2 (63.6%)
@@ -445,9 +446,9 @@ shows what the file looks like.
 
    ```
    blinker_broken.json
-     cells      : 26
+     cells      : 29
      flip-flops : 0
-     area       : 105.10 um^2
+     area       : 118.86 um^2
      sequential : 0.00 um^2 (0.0%)
      FAIL
        - unmapped cells in the netlist: $_DFFE_PN0P_, $_DFF_PN0_, $_DFF_PN1_
@@ -455,7 +456,7 @@ shows what the file looks like.
          Your area is too small by however much those cells were worth. Did you
          remember dfflibmap?
        - flip-flop count 0, expected exactly 8
-       - area 105.10 um^2, expected about 316.55 um^2
+       - area 118.86 um^2, expected about 316.55 um^2
        - sequential area 0.00 um^2, expected about 201.44
    ```
 
@@ -475,7 +476,7 @@ from [Carry delay and static timing](../guide/the-carry-has-to-walk.md) on `src/
    sta -version
    ```
 
-   You should see `3.1.0`.
+   You should see `3.2.0`.
 
 2. Synthesize the 4-bit adder and write the gate-level netlist:
 
@@ -580,8 +581,8 @@ reference values to compare against.
 Answer each in one sentence, using your own numbers. The step in parentheses has the answer.
 
 1. Why does `blinker.sv` have eight flip-flops when you wrote six bits of state? (Part 2, step 4)
-2. What is wrong with `105.10 µm²`, and what in the output told you? (Part 3)
-3. Which of `262.75`, `316.55` and `374.11` is the area of `blinker.sv`? (Part 4)
+2. What is wrong with `118.86 µm²`, and what in the output told you? (Part 3)
+3. Which of `270.26`, `316.55` and `359.09` is the area of `blinker.sv`? (Part 4)
 4. Why is `ripple4` smaller than four `fulladder`s, and what makes it exactly `135.1296` again?
    (Part 5, steps 3 and 4)
 5. What is the worst path of your 4-bit adder at the typical corner, and what is the slack with
@@ -593,7 +594,7 @@ Answer each in one sentence, using your own numbers. The step in parentheses has
 
    No. `Chip area` is the sum of the standard-cell areas and nothing else. When LibreLane takes
    the same `blinker.sv` all the way to a layout, with the flow's default floorplan settings, it
-   reports 1929.33 µm² of die (38.89 × 49.61 µm) and 109 placed instances, against `stat`'s 28
+   reports 1933.32 µm² of die (38.94 × 49.66 µm) and 114 placed instances, against `stat`'s 30
    cells. The difference is made up of clock buffers, timing-repair buffers, well taps, filler
    and the empty space the router needs, while the 8 sequential cells are the same in both. So
    use `stat -liberty` to compare two versions of your own design, not to size a chip.

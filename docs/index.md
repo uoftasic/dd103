@@ -22,8 +22,8 @@ desktop that you start from the shared `workspace` repo you set up in
 | Time | 18 h 50 min to 19 h 50 min, self-paced. That's the sum of the Course path rows below. |
 | Machine | 4 GB of RAM is enough to run the labs, and 8 GB is comfortable. You already have the workbench from IC101. |
 
-The course is pinned to the workbench image `hpretl/iic-osic-tools:2026.08`, which ships
-Yosys 0.68 and LibreLane 3.1.0.dev3. Documentation online describes newer versions, sometimes
+The course is pinned to the workbench image `hpretl/iic-osic-tools:2026.11`, which ships
+Yosys 0.71 and LibreLane 3.1.0.dev6. Documentation online describes newer versions, sometimes
 with different option names. When a command here disagrees with what you find on the internet,
 use the one here, because it's the one that runs on your machine. You'll check your versions in
 Lab 01, Part 1.

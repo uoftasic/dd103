@@ -5,7 +5,7 @@ Writeup: [`docs/labs/lab-01-one-adder-two-targets-overview.md`](../../docs/labs/
 This lab takes one adder, `ripple4.sv`, and synthesizes it twice: once for an iCE40 FPGA and once
 for SKY130 standard cells.
 
-It runs inside the workbench `hpretl/iic-osic-tools:2026.08` (Yosys 0.68, nextpnr-ice40 0.11.1),
+It runs inside the workbench `hpretl/iic-osic-tools:2026.11` (Yosys 0.71, nextpnr-ice40 0.11.1),
 and you can check your Yosys version with `yosys -V`. Both flows already ship in the workbench, so
 there is no vendor toolchain to install.
 
@@ -55,7 +55,7 @@ ERROR: Module `\fulladder' referenced in module `\ripple4' in cell `\slice[3].fa
 - `stat` prints `Area for cell type $scopeinfo is unknown!`. The `$scopeinfo` cells are markers
   that `flatten` leaves behind, not hardware, and `write_verilog` does not emit them.
 
-## Reference numbers (Yosys 0.68, sky130A, iCE40 UP5K)
+## Reference numbers (Yosys 0.71, sky130A, iCE40 UP5K)
 
 ```
 FPGA  9 × SB_LUT4  →  11 / 5280 ICESTORM_LC  →  104,090-byte bitstream

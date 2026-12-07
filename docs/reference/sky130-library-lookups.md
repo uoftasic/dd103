@@ -2,14 +2,14 @@
 
 This page collects the commands for finding facts in the `sky130_fd_sc_hd` cell library from a
 workbench terminal, along with what each one printed when we ran it on
-`hpretl/iic-osic-tools:2026.08`. If you want to see how the files fit together, [Lab 02, Part 4](../labs/lab-02-rtl-becomes-gates-overview.md#part-4-open-the-cell-library)
+`hpretl/iic-osic-tools:2026.11`. If you want to see how the files fit together, [Lab 02, Part 4](../labs/lab-02-rtl-becomes-gates-overview.md#part-4-open-the-cell-library)
 walks you through one cell, `maj3_1`, and [Standard cells](../guide/standard-cells-are-real.md)
 explains what the numbers mean.
 
 Every entry assumes you have set these three paths in the same terminal:
 
 ```bash
-LIB=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+LIB=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
 REF=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd
 LEF=$REF/lef/sky130_fd_sc_hd.lef
 ```
@@ -63,7 +63,7 @@ for C in maj3_1 maj3_2 maj3_4; do
     | grep -o 'w=[0-9.]*' | sort | uniq -c | tr '\n' ' '
   echo
 done
-grep 'cell_footprint :' $LIB | sort -u | wc -l
+zgrep 'cell_footprint :' $LIB | sort -u | wc -l
 ```
 
 The loop prints the transistor channel widths in each of the three `maj3` variants. Each one has
@@ -73,7 +73,7 @@ line counts the distinct `cell_footprint` values in the library and prints `143`
 ## The full-adder cell
 
 ```bash
-awk '/cell \("sky130_fd_sc_hd__fa_1"\)/,/^    }$/' $LIB \
+zcat $LIB | awk '/cell \("sky130_fd_sc_hd__fa_1"\)/,/^    }$/' \
   | grep -E '^        area :|^            function :' | grep -v power_down
 ```
 
@@ -83,11 +83,11 @@ one line is for `COUT` and the other is for `SUM`.
 ## Process corners
 
 ```bash
-ls $REF/lib/*.lib | wc -l
-grep -m3 -E 'nom_temperature|nom_voltage|nom_process' $LIB
+ls $REF/lib/*.lib.gz | wc -l
+zgrep -m3 -E 'nom_temperature|nom_voltage|nom_process' $LIB
 ```
 
-The first command prints `18`, the number of `.lib` files in the directory, each characterised under a different set of
+The first command prints `18`, the number of `.lib.gz` files in the directory, each characterised under a different set of
 conditions. The second
 prints the nominal conditions of the file `LIB` points to, `nom_process : 1.0000000000;`,
 `nom_temperature : 25.000000000;` and `nom_voltage : 1.8000000000;`, which agree with the
@@ -96,8 +96,8 @@ prints the nominal conditions of the file `LIB` points to, `nom_process : 1.0000
 ## Smallest and largest cells
 
 ```bash
-awk '/^    cell \(/{n=$0} /^        area :/{print $3, n}' $LIB | sort -g | head -3
-awk '/^    cell \(/{n=$0} /^        area :/{print $3, n}' $LIB | sort -g | tail -3
+zcat $LIB | awk '/^    cell \(/{n=$0} /^        area :/{print $3, n}' | sort -g | head -3
+zcat $LIB | awk '/^    cell \(/{n=$0} /^        area :/{print $3, n}' | sort -g | tail -3
 ```
 
 These sort every cell by area and print the three smallest and the three largest. The smallest

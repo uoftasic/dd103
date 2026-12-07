@@ -27,8 +27,8 @@ below.
 
 ## Pinned versions
 
-The course is pinned to the image `hpretl/iic-osic-tools:2026.08`, and the two versions in it
-that matter are Yosys 0.68, the synthesis tool, and LibreLane 3.1.0.dev3, the flow that takes a
+The course is pinned to the image `hpretl/iic-osic-tools:2026.11`, and the two versions in it
+that matter are Yosys 0.71, the synthesis tool, and LibreLane 3.1.0.dev6, the flow that takes a
 design all the way to a chip layout. If your tools report something else, you're
 on a different image, and commands on these pages may fail in ways this course doesn't describe.
 
@@ -55,11 +55,11 @@ cells named `sg13g2_*` when you expected `sky130_fd_sc_hd__*`.
 
 The standard-cell library is set by a separate variable, `STD_CELL_LIBRARY`, and the image's
 default for it is `sg13g2_stdcell`. A SKY130 PDK with an IHP cell library is a combination that
-doesn't exist, so LibreLane dies on it after 1.2 seconds, before it has read a line of your
+doesn't exist, so LibreLane dies on it within two seconds, before it has read a line of your
 design, with a Tcl error naming a directory you've never heard of:
 
 ```
-_tkinter.TclError: no files matched glob pattern "/foss/pdks/sky130A/libs.ref/sg13g2_stdcell/lef/*.lef"
+_tkinter.TclError: no files matched glob pattern "/foss/pdks/sky130A/libs.ref/sg13g2_stdcell/techlef/sg13g2_stdcell__nom.tlef"
 ```
 
 The lab packages in this course pin `STD_CELL_LIBRARY` in their own `config.json`, so they
@@ -73,12 +73,13 @@ A machine with 4 GB of RAM works, and 8 GB is comfortable. The image itself take
 disk, which is the requirement people tend not to expect.
 
 The tools need much less memory than their reputation suggests. Here is what two jobs used on
-this image, measured with `/usr/bin/time -v` on a six-core laptop with 7.5 GB of RAM:
+this image, measured with `/usr/bin/time -v` in a container limited to 2 CPUs, on a six-core
+machine that was busy with other jobs:
 
 | Job | Peak memory | Wall time |
 |---|---|---|
-| Yosys mapping a 1-bit full adder to SKY130 cells | 65 MB | 0.3 s |
-| A complete RTL → GDSII run of a 32-bit counter through LibreLane | 635 MB | 1 min 16 s |
+| Yosys mapping a 1-bit full adder to SKY130 cells | 46 MB | 0.9 s |
+| A complete RTL → GDSII run of a 32-bit counter through LibreLane | 669 MB | 5 min 1 s |
 
 The second row is the whole flow (synthesis, floorplan, placement, clock tree, routing, DRC,
 LVS and a finished layout, eighty stages in all), and it fits in two thirds of a gigabyte. So if
@@ -101,11 +102,11 @@ something goes wrong the explanation is lost and the program appears to do nothi
 ### Terminal width
 
 LibreLane formats its log to fit the width of your terminal, and the default noVNC terminal is
-only 80 columns wide. Here is the same error from the same run at two widths, first at 80
+only 80 columns wide. Here is the same error from the same design at two widths, first at 80
 columns:
 
 ```
-[00:13:50] ERROR    [PDN-0185] Insufficient width (18.40 um) to  openroad.py:312
+[22:13:45] ERROR    [PDN-0185] Insufficient width (18.40 um) to  openroad.py:317
                     add straps on layer met4 in grid
                     "stdcell_grid" with total strap width 4.9 um
                     and offset 16.3 um.
@@ -114,7 +115,7 @@ columns:
 At 200 columns:
 
 ```
-[00:13:50] ERROR    [PDN-0185] Insufficient width (18.40 um) to add straps on layer met4 in grid "stdcell_grid" with total strap width 4.9 um and offset 16.3 um.
+[22:13:56] ERROR    [PDN-0185] Insufficient width (18.40 um) to add straps on layer met4 in grid "stdcell_grid" with total strap width 4.9 um and offset 16.3 um.
 ```
 
 Both carry the same information, but in an 80-stage run the first is four fragments scrolling
@@ -142,8 +143,8 @@ Action, [`uoftasic/librelane-action`](https://github.com/uoftasic/librelane-acti
 a design in CI and hands back the layout, a rendered image of it, and the sign-off numbers.
 
 To use it, copy its `templates/harden.yml` into your own repo as `.github/workflows/harden.yml`
-and point it at your design directory. It runs the same LibreLane 3.1.0.dev3 on the same
-`config.json` that you run locally. Treat it as a convenience rather than a replacement for the
+and point it at your design directory. It runs LibreLane on the same `config.json` that you
+run locally. Treat it as a convenience rather than a replacement for the
 workbench, though, because the workbench is where every number in this course was measured.
 
 Next: [Lab 01: One adder, two targets](../labs/lab-01-one-adder-two-targets-overview.md).

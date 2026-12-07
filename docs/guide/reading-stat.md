@@ -143,28 +143,28 @@ real cells, which `abc` on its own doesn't do:
 ```
 === blinker ===
 
-       28  316.554 cells
-        2   15.014   sky130_fd_sc_hd__a21o_1
+       30  316.554 cells
+        1    7.507   sky130_fd_sc_hd__a21o_1
+        1    6.256   sky130_fd_sc_hd__and2_0
         3   11.261   sky130_fd_sc_hd__clkinv_1
         7  175.168   sky130_fd_sc_hd__dfrtp_1
-        1   26.275   sky130_fd_sc_hd__dfstp_2
-        2    7.507   sky130_fd_sc_hd__nand2_1
-        2   12.512   sky130_fd_sc_hd__nand2b_1
-        2    7.507   sky130_fd_sc_hd__nor2_1
+        1   26.275   sky130_fd_sc_hd__dfstp_1
+        3   11.261   sky130_fd_sc_hd__nand2_1
+        4   15.014   sky130_fd_sc_hd__nor2_1
         2    10.01   sky130_fd_sc_hd__nor3_1
-        1    7.507   sky130_fd_sc_hd__o211ai_1
-        1    7.507   sky130_fd_sc_hd__o21a_1
+        2   15.014   sky130_fd_sc_hd__o21a_1
         2    10.01   sky130_fd_sc_hd__o21ai_0
         1    7.507   sky130_fd_sc_hd__o21bai_1
+        1    6.256   sky130_fd_sc_hd__o22ai_1
         1    8.758   sky130_fd_sc_hd__o41ai_1
-        1    10.01   sky130_fd_sc_hd__or4b_1
+        1    6.256   sky130_fd_sc_hd__or3_1
 
    Chip area for module '\blinker': 316.553600
      of which used for sequential elements: 201.443200 (63.64%)
 ```
 
 Every cell whose name starts with `df` is a flip-flop, so there are eight of them: seven
-`dfrtp_1` and one `dfstp_2`. The prediction of six was a fair reading of your code, but Yosys
+`dfrtp_1` and one `dfstp_1`. The prediction of six was a fair reading of your code, but Yosys
 changed how the state is stored, as the next section explains.
 
 ## FSM re-encoding
@@ -187,24 +187,24 @@ of them high at a time. Four state bits plus four counter bits makes eight flip-
 
 That also explains why one flip-flop is a different cell from the rest. In one-hot, `IDLE` is
 `---1`, so the low state bit has to come out of reset high. A flop that resets high is a set
-flop, `dfstp_2`, rather than a reset flop like `dfrtp_1`, which means you can read the reset
+flop, `dfstp_1`, rather than a reset flop like `dfrtp_1`, which means you can read the reset
 condition off one line of the receipt.
 
 If you turn the pass off (`synth -top blinker -nofsm`), you get the six flip-flops you predicted:
 
 ```
-       27  264.003 cells
+       27  269.008 cells
         ...
         6  150.144   sky130_fd_sc_hd__dfrtp_1
         ...
 
-   Chip area for module '\blinker': 264.003200
-     of which used for sequential elements: 150.144000 (56.87%)
+   Chip area for module '\blinker': 269.008000
+     of which used for sequential elements: 150.144000 (55.81%)
 ```
 
-That's six flops and 264.00 µm², against 316.55 µm² with the pass on.
+That's six flops and 269.01 µm², against 316.55 µm² with the pass on.
 
-So here the tool made the design 20 % bigger. One-hot spends two extra flip-flops to buy cheaper
+So here the tool made the design 18 % bigger. One-hot spends two extra flip-flops to buy cheaper
 decoding, because answering "am I in `RUN`?" means reading one wire instead of comparing two. On
 a four-state machine that trade loses. On a twenty-state machine with wide output logic it
 usually wins, and Yosys's `auto` heuristic is tuned for the general case rather than for your
@@ -222,7 +222,7 @@ Look at the last two lines of the blinker receipt again:
      of which used for sequential elements: 201.443200 (63.64%)
 ```
 
-Eight cells out of twenty-eight take 64 % of the silicon, and the price list shows why:
+Eight cells out of thirty take 64 % of the silicon, and the price list shows why:
 
 | Cell | What it is | Area |
 |---|---|---|
@@ -231,7 +231,7 @@ Eight cells out of twenty-eight take 64 % of the silicon, and the price list sho
 | `sky130_fd_sc_hd__inv_1` | inverter | 3.7536 µm² |
 | `sky130_fd_sc_hd__dfxtp_1` | plain D flip-flop | 20.0192 µm² |
 | `sky130_fd_sc_hd__dfrtp_1` | D flip-flop, async reset | 25.024 µm² |
-| `sky130_fd_sc_hd__dfstp_2` | D flip-flop, async set, 2× drive | 26.2752 µm² |
+| `sky130_fd_sc_hd__dfstp_1` | D flip-flop, async set | 26.2752 µm² |
 
 One flip-flop costs more than five NAND gates because it contains more than five NAND gates'
 worth of transistors: 24 against 4, counted from the PDK in the same way as on the
@@ -242,7 +242,7 @@ You can check the blinker's sequential total by hand:
 
 $$7 \times 25.024 + 1 \times 26.2752 = 175.168 + 26.2752 = 201.4432\ \mu\text{m}^2$$
 
-The other twenty cells, which include every gate that decides anything, share 115.11 µm². So
+The other twenty-two cells, which include every gate that decides anything, share 115.11 µm². So
 this design spends nearly two thirds of its area remembering where it is, and one third deciding
 where to go next.
 
@@ -261,18 +261,18 @@ floorplan settings (no `FP_CORE_UTIL` of your own), reports this:
 | | |
 |---|---|
 | Yosys `stat -liberty` | 316.55 µm² |
-| standard cells placed, after buffers, taps and fill | 575.55 µm² |
+| standard cells placed, after buffers, taps and fill | 558.04 µm² |
 | core area | 750.72 µm² |
-| die area | 1929.33 µm² (38.89 × 49.61 µm) |
+| die area | 1933.32 µm² (38.94 × 49.66 µm) |
 
-The 316 µm² design needs a 1929 µm² chip, about 6.1 times as much. The layout has 109 placed
-instances against `stat`'s 28 cells, though the flow still counted the same 8 sequential cells.
+The 316 µm² design needs a 1933 µm² chip, about 6.1 times as much. The layout has 114 placed
+instances against `stat`'s 30 cells, though the flow still counted the same 8 sequential cells.
 The extra instances are timing-repair buffers, clock buffers, well taps and filler cells, and the
 rest of the area is empty space that keeps utilization below 100 % so that the router can get
 wires through.
 
 So use `stat -liberty` for what it's good at, which is comparing two versions of your own design.
-If a change drops the number from 316 to 264, that saving is real and will survive to the die.
+If a change drops the number from 316 to 269, that saving is real and will survive to the die.
 What you shouldn't do is quote the number as the size of a chip.
 [From netlist to layout](../guide/from-gates-to-geometry.md) is where the die number comes from.
 
@@ -285,27 +285,27 @@ Every lab in this course checks your work without an instructor, and this sectio
 
 ```json
 {
-   "creator": "Yosys 0.68 (git sha1 38e001a6f, ...)",
+   "creator": "Yosys 0.71 (git sha1 b4c586fd3, ...)",
    "modules": {
       "\\blinker": {
-         "num_cells":         28,
+         "num_cells":         30,
          "area":              316.553600,
          "sequential_area":    201.443200,
          "num_cells_by_type": {
             "sky130_fd_sc_hd__dfrtp_1": 7,
-            "sky130_fd_sc_hd__dfstp_2": 1,
-            "sky130_fd_sc_hd__nand2b_1": 2,
-            "sky130_fd_sc_hd__nor2_1": 2
+            "sky130_fd_sc_hd__dfstp_1": 1,
+            "sky130_fd_sc_hd__nor2_1": 4,
+            "sky130_fd_sc_hd__nor3_1": 2
          }
       }
    },
       "design": {
-         "num_cells":         28,
+         "num_cells":         30,
          "area":              316.553600,
          "sequential_area":    201.443200,
          "num_cells_by_type": {
             "sky130_fd_sc_hd__dfrtp_1": 7,
-            "sky130_fd_sc_hd__dfstp_2": 1
+            "sky130_fd_sc_hd__dfstp_1": 1
          }
       }
 }
@@ -343,7 +343,7 @@ print(f"sequential : {d['sequential_area']:.2f} um^2 "
 
 ```
 $ python3 stat_min.py blinker.json
-cells      : 28
+cells      : 30
 flip-flops : 8
 area       : 316.55 um^2
 sequential : 201.44 um^2 (63.6%)
@@ -359,7 +359,7 @@ If you delete `dfflibmap` from the blinker flow and run it again, nothing report
 the exit status is 0:
 
 ```
-       26  105.101 cells
+       29  118.864 cells
         4        -   $_DFFE_PN0P_
         3        -   $_DFF_PN0_
         1        -   $_DFF_PN1_
@@ -369,11 +369,11 @@ the exit status is 0:
    Area for cell type $_DFF_PN0_ is unknown!
    Area for cell type $_DFF_PN1_ is unknown!
 
-   Chip area for module '\blinker': 105.100800
+   Chip area for module '\blinker': 118.864000
      of which used for sequential elements: 0.000000 (0.00%)
 ```
 
-The total is 105.10 µm² instead of 316.55, and the sequential share is 0.00 % in a design that
+The total is 118.86 µm² instead of 316.55, and the sequential share is 0.00 % in a design that
 is two-thirds flip-flops. The cause is the one described in
 [What synthesis does](../guide/synthesis-is-translation.md#two-mappers): `abc` maps combinational
 logic and `dfflibmap` maps flip-flops, so without `dfflibmap` the flip-flops stay as generic

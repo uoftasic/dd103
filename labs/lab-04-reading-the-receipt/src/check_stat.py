@@ -8,7 +8,7 @@
 Nobody is grading this lab. This script is the grader. It reads the same four
 keys the receipt printed -- num_cells, area, sequential_area, num_cells_by_type
 -- and says PASS or FAIL against numbers measured on
-hpretl/iic-osic-tools:2026.08 (Yosys 0.68, sky130A).
+hpretl/iic-osic-tools:2026.11 (Yosys 0.71, sky130A).
 
 Exit status 0 = pass, 1 = fail. That makes it usable from a Makefile.
 """
@@ -23,10 +23,10 @@ import sys
 # cell does not tell you that you failed.
 EXPECTED = {
     #  name          cells  flops    area     seq_area
-    "blinker":      (   28,     8,  316.55,   201.44),
-    "blinker_nofsm":(   27,     6,  264.00,   150.14),
-    "explicit":     (   25,     6,  262.75,   150.14),
-    "fast":         (   44,     8,  374.11,   201.44),
+    "blinker":      (   30,     8,  316.55,   201.44),
+    "blinker_nofsm":(   27,     6,  269.01,   150.14),
+    "explicit":     (   27,     6,  270.26,   150.14),
+    "fast":         (   41,     8,  359.09,   201.44),
     "fulladder":    (    2,     0,   33.78,     0.00),
     "ripple4":      (   12,     0,  110.11,     0.00),
     "ripple4_hier": (    8,     0,  135.13,     0.00),
