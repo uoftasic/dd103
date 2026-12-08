@@ -10,7 +10,7 @@ Everything you've produced so far has been a list: `stat` gave you a list of cel
 netlist is a list of connections. Nothing in a list has a position, a size or a wire, but a chip
 is geometry. It's rectangles of metal and doped silicon at specific coordinates, which a mask shop
 turns into glass plates. Turning the list into geometry is called **place and route**, and
-LibreLane does it in a few minutes.
+LibreLane does it in about two minutes.
 
 Keep in mind that a zero exit code doesn't mean you have a clean chip. The last section of this
 page shows a run that exited with zero and printed three green ticks, and still produced a useless
@@ -54,15 +54,12 @@ your own, because the course is pinned to LibreLane 3.1.0.dev6. If you find a tu
 ## The run directory
 
 ```
-[22:01:30] INFO     Flow complete.
-Classic - Stage 80 - Report Manufacturability ━━━━━━━━━━━━━━━━━━━━ 80/80 0:04:46
-
-real	4m48.082s
-LIBRELANE EXIT: 0
+[06:47:17] INFO     Flow complete.
+Classic - Stage 80 - Report Manufacturability ━━━━━━━━━━━━━━━━━━━━ 80/80 0:01:49
 ```
 
-That run went through eighty stages in under five minutes, on a six-core machine that was busy
-with other jobs at the time, for a seventeen-cell state machine. The stage that needed the most
+That run went through eighty stages in 1 min 50 s of wall-clock time, on a six-core machine with
+no other jobs running, for a seventeen-cell state machine. The stage that needed the most
 memory was Magic's streamout, which peaked at 652 MiB, and every step writes its own
 `*.process_stats.json` if you want to check yours. So your machine won't be what limits you here.
 

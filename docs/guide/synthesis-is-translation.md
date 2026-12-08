@@ -353,7 +353,7 @@ and then the totals:
 
 ```
 Library "sky130_fd_sc_hd__tt_025C_1v80" from "…tt_025C_1v80.lib.gz" has 334 cells
-     (94 skipped: 63 seq; 13 tri-state; 18 no func; 0 dont_use; …).  Time = 0.25 sec
+     (94 skipped: 63 seq; 13 tri-state; 18 no func; 0 dont_use; …).  Time = 0.17 sec
 ```
 
 The library has 428 cells (the next page counts them), so ABC can use 334 of them and skips the

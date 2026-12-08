@@ -11,7 +11,7 @@
 //   yosys -p "read_verilog -sv mem.sv; synth -top mem; dfflibmap -liberty $LIB; \
 //             abc -liberty $LIB; opt_clean; stat -liberty $LIB"
 //     -> 31907 cells: 16384 edfxtp_1 (= 2048 x 8), 2449 mux4_2
-//        Chip area for module '\mem': 622039.084800     (about 20 seconds to run)
+//        Chip area for module '\mem': 622039.084800     (about 11 seconds to run)
 
 module mem (
     input  logic        clk,

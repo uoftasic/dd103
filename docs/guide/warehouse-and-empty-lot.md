@@ -136,7 +136,7 @@ The four `SB_RAM40_4K` are block RAMs, dedicated memory hardware that was alread
 the die whether you used it or not, and with them the whole memory comes to 56 cells.
 
 On SKY130, with the same `synth` / `dfflibmap` / `abc` / `stat -liberty` flow (the run that took
-about twenty seconds in Lab 01, because it had thirty-two thousand cells to map), it becomes:
+about eleven seconds in Lab 01, because it had thirty-two thousand cells to map), it becomes:
 
 ```
 === mem ===

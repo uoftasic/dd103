@@ -74,12 +74,12 @@ disk, which is the requirement people tend not to expect.
 
 The tools need much less memory than their reputation suggests. Here is what two jobs used on
 this image, measured with `/usr/bin/time -v` in a container limited to 2 CPUs, on a six-core
-machine that was busy with other jobs:
+machine with no other jobs running:
 
 | Job | Peak memory | Wall time |
 |---|---|---|
-| Yosys mapping a 1-bit full adder to SKY130 cells | 46 MB | 0.9 s |
-| A complete RTL → GDSII run of a 32-bit counter through LibreLane | 669 MB | 5 min 1 s |
+| Yosys mapping a 1-bit full adder to SKY130 cells | 47 MB | 0.6 s |
+| A complete RTL → GDSII run of a 32-bit counter through LibreLane | 669 MB | 2 min 52 s |
 
 The second row is the whole flow (synthesis, floorplan, placement, clock tree, routing, DRC,
 LVS and a finished layout, eighty stages in all), and it fits in two thirds of a gigabyte. So if
@@ -137,7 +137,7 @@ The course is self-paced, but you don't have to work through it alone.
 
 ### Running a lab without tying up your laptop
 
-A LibreLane run keeps your CPU fully busy for about a minute. If you'd rather not spend that, or
+A LibreLane run keeps your CPU fully busy for two or three minutes. If you'd rather not spend that, or
 you want a second opinion on whether your design really is clean, the team ships a GitHub
 Action, [`uoftasic/librelane-action`](https://github.com/uoftasic/librelane-action), that hardens
 a design in CI and hands back the layout, a rendered image of it, and the sign-off numbers.

@@ -373,7 +373,7 @@ end
    SKY130 to need for it.
 
 3. Send the same file to SKY130, using the `LIB` you set in Part 6 (set it again if you opened
-   a new terminal). This takes about twenty seconds, because there are thirty-two thousand
+   a new terminal). This takes about eleven seconds, because there are thirty-two thousand
    cells to map:
 
    ```bash

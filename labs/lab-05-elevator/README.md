@@ -72,7 +72,7 @@ These are from the skeleton and the reference implementation, `solutions/elevato
 | flip-flops | 7 | 17 |
 | sequential share of area | 46.84 % | 55.81 % |
 
-The LibreLane `Classic` flow runs 80 stages. In a container limited to 2 CPUs and 3 GB, on a
-machine that was busy with other jobs, it took 5 min 17 s of wall-clock time, with a peak RSS of
-653 MB. It produces a 65.87 × 76.59 µm die (5044.98 µm²) with +12.27 ns of setup slack and
+The LibreLane `Classic` flow runs 80 stages. Three runs in a container limited to 2 CPUs and 3 GB,
+on a machine with no other jobs running, took between 2 min 8 s and 2 min 40 s of wall-clock time,
+with a peak RSS of 653 MB. It produces a 65.87 × 76.59 µm die (5044.98 µm²) with +12.27 ns of setup slack and
 +0.124 ns of hold slack on a 20 ns clock, and the DRC, LVS and antenna checks all report 0.

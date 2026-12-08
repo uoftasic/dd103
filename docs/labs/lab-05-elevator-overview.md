@@ -401,14 +401,14 @@ There are three things in it to notice:
    * DRC
    Passed ✅
 
-   [21:52:57] INFO     Saving views to '/foss/designs/modules/dd103/labs/lab-05-elevator/runs/v1/final'…
-   [21:52:57] INFO     Flow complete.
-   Classic - Stage 80 - Report Manufacturability ━━━━━━━━━━━━━━━━━━━━ 80/80 0:05:15
+   [07:05:21] INFO     Saving views to '/foss/designs/modules/dd103/labs/lab-05-elevator/runs/v1/final'…
+   [07:05:21] INFO     Flow complete.
+   Classic - Stage 80 - Report Manufacturability ━━━━━━━━━━━━━━━━━━━━ 80/80 0:02:38
    ```
 
-   Our run of the reference design, in a container limited to 2 CPUs and 3 GB of RAM on a
-   machine that was busy with other jobs, took 5 min 17 s of wall-clock time and peaked at
-   653 MB, so on a laptop with more cores to spare yours should be quicker. If it takes noticeably longer, that means your design got bigger, not that
+   Our three runs of the reference design, in a container limited to 2 CPUs and 3 GB of RAM on a
+   machine with no other jobs running, took between 2 min 8 s and 2 min 40 s of wall-clock time
+   and peaked at 653 MB, so on a laptop with more cores to spare yours should be quicker. If it takes noticeably longer, that means your design got bigger, not that
    anything is broken.
 
    A dozen `WARNING` lines follow. They are normal, and
@@ -615,7 +615,7 @@ Fill in this table from your own run, so that you have a record of it:
 | setup worst slack | | +12.27 ns |
 | hold worst slack | | +0.124 ns |
 | DRC (magic), DRC (klayout), LVS, antenna | | 0, 0, 0, 0 |
-| wall-clock time for `make harden` | | 5 min 17 s (2 CPUs, busy machine) |
+| wall-clock time for `make harden` | | about 2 min 40 s (2 CPUs) |
 | `runs/<tag>/final/gds/elevator.gds` exists | | 548,168 bytes |
 
 If your cells and area are within about 20 % of ours, you built the same kind of thing we did.
@@ -665,7 +665,7 @@ Nothing to submit. Do keep two files from this lab, though: `elevator.sv` and
   You have 12.27 ns of slack to spend, so find out where it runs out, and read
   `runs/<tag>/56-openroad-stapostpnr/` for the path that failed first.
 - Grow it: add eight floors, a door-obstruction input, or an overload sensor. The flow handled 76
-  cells in about five minutes on 2 CPUs of a busy machine, but detailed routing time grows steeply with design size, so keep
+  cells in under three minutes on 2 CPUs, but detailed routing time grows steeply with design size, so keep
   it under a few thousand cells and re-check the wall-clock time as you go.
 - Compare with someone else. Two people who both passed all eight checks will still have different
   cell counts, die sizes and slack, so work out together which of your design decisions caused
