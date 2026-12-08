@@ -34,6 +34,7 @@ Open the SVGs in the noVNC desktop's file manager, or with
 | `src/ripple4.sv` | Four of them in a chain. Used by `make bigger` only. |
 | `src/counter.sv` | Not built by `make`. The 4-bit counter used in Part 3 of the writeup and in [What synthesis does](../../docs/guide/synthesis-is-translation.md). |
 | `src/alu.sv` | Not built by `make`, and deliberately unreadable by Yosys's built-in parser. The worked example in [When Yosys says syntax error](../../docs/reference/yosys-syntax-errors.md). Verilator lints it clean; `yosys` stops at `alu.sv:7`. |
+| `examples/alu_reg/` | Not built by `make`. `examples/alu_reg/src/alu_reg.sv` is `src/alu.sv` with a clock input and both outputs registered, and `config.json` is the LibreLane config from [When Yosys says syntax error](../../docs/reference/yosys-syntax-errors.md#in-the-librelane-flow). Run `librelane config.json` in that directory: it stops at `alu_reg.sv:7` as shipped, and with `"USE_SLANG": true` it gives the die area, slack and GDS size in that page's table. |
 | `show.ys` | RTL view, then gate view, in one session. |
 | `bigger.ys` | The same on `ripple4`. |
 | `Makefile` | `all`, `bigger`, `png`, `sizes`, `clean`. |
