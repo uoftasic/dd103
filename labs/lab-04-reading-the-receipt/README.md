@@ -9,7 +9,7 @@ before you look at the result. The writeup then adds a timing analysis of the ri
 . /foss/designs/common/.designinit
 mod dd103
 cd labs/lab-04-reading-the-receipt
-yosys -V          # expect: Yosys 0.68
+yosys -V          # expect: Yosys 0.71
 make
 ```
 
@@ -48,20 +48,20 @@ The timing analysis is not a `make` target, so the writeup has you run it by han
 
 ## Reference numbers
 
-These were measured on `hpretl/iic-osic-tools:2026.08` with Yosys 0.68, Python 3.12.3 and
+These were measured on `hpretl/iic-osic-tools:2026.11` with Yosys 0.71, Python 3.12.3 and
 `sky130A`. `src/check_stat.py` has most of these numbers built in, and when you run it with `--expect` it
 tells you if yours drift.
 
 ```
 file                            cells  flops   area (um^2)   seq %
 ------------------------------------------------------------------
-blinker.json                       28      8        316.55   63.6%
-blinker_nofsm.json                 27      6        264.00   56.9%
-blinker_explicit.json              25      6        262.75   57.1%
-blinker_explicit_nodffe.json       30      8        327.81   61.5%
-blinker_flat.json                  28      8        316.55   63.6%
-blinker_fast.json                  44      8        374.11   53.8%
-blinker_broken.json                26      0        105.10    0.0%  <- unmapped!
+blinker.json                       30      8        316.55   63.6%
+blinker_nofsm.json                 27      6        269.01   55.8%
+blinker_explicit.json              27      6        270.26   55.6%
+blinker_explicit_nodffe.json       34      8        341.58   59.0%
+blinker_flat.json                  30      8        316.55   63.6%
+blinker_fast.json                  41      8        359.09   56.1%
+blinker_broken.json                29      0        118.86    0.0%  <- unmapped!
 fulladder.json                      2      0         33.78    0.0%
 ripple4.json                       12      0        110.11    0.0%
 ripple4_hier.json                   8      0        135.13    0.0%

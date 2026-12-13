@@ -11,7 +11,7 @@
 # `data arrival time` is the only interesting number on the page. That is how you
 # MEASURE combinational delay. It is not timing closure.
 
-read_liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+read_liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
 read_verilog $env(NETLIST)
 link_design ripple
 create_clock -name clk -period 100

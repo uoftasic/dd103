@@ -7,7 +7,7 @@
 # into a mat of boxes with no visual centre.
 # Both files are meant to be looked at. Only one is meant to be understood.
 
-read_liberty -lib /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+read_liberty -lib /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
 read_verilog -sv src/ripple4.sv src/fulladder.sv
 hierarchy -top ripple4
 proc
@@ -20,7 +20,7 @@ show -format svg -prefix results/rtl_ripple4 -notitle ripple4
 
 synth -top ripple4
 flatten
-abc -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+abc -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
 opt_clean
 show -format svg -prefix results/gates_ripple4 -notitle ripple4
-stat -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+stat -liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz

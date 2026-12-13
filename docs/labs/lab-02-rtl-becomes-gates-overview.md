@@ -12,7 +12,7 @@ Package: [`labs/lab-02-rtl-becomes-gates/`](https://github.com/uoftasic/dd103/tr
 ## Before you start
 
 - [Lab 01](../labs/lab-01-one-adder-two-targets-overview.md) is complete, so you have run
-  `abc -liberty` at least once and `yosys -V` says `Yosys 0.68`.
+  `abc -liberty` at least once and `yosys -V` says `Yosys 0.71`.
 - Read [FPGA and ASIC targets](../guide/warehouse-and-empty-lot.md),
   [What synthesis does](../guide/synthesis-is-translation.md) and
   [Standard cells](../guide/standard-cells-are-real.md).
@@ -84,8 +84,8 @@ everything combinational with cells from the liberty file, and it picks them to 
    ![The same full adder after abc -liberty — two SKY130 standard cells](../assets/img/lab02-fulladder-gates.svg)
 
    ```
-   $95   sky130_fd_sc_hd__maj3_1     A B C -> X
-   $94   sky130_fd_sc_hd__xor3_1     A B C -> X
+   $1    sky130_fd_sc_hd__maj3_1     A B C -> X
+   $0    sky130_fd_sc_hd__xor3_1     A B C -> X
    ```
 
    The five ports and their names are the same, because they are the module boundary and nothing
@@ -213,7 +213,7 @@ with an enable and an asynchronous reset. Set the liberty path first, because ev
 below uses it.
 
 ```bash
-LIB=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+LIB=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
 ```
 
 1. Run the full ASIC flow on the counter, keeping only the numbered top-level steps:
@@ -337,7 +337,7 @@ what transistors it has, what it looks like and how fast it is? This part opens 
 Set three paths first:
 
 ```bash
-LIB=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+LIB=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
 REF=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd
 LEF=$REF/lef/sky130_fd_sc_hd.lef
 ```
@@ -346,17 +346,18 @@ LEF=$REF/lef/sky130_fd_sc_hd.lef
 
    ```bash
    ls -lh $LIB
-   wc -l $LIB
-   grep -c '^    cell (' $LIB
+   zcat $LIB | wc -l
+   zgrep -c '^    cell (' $LIB
    ```
 
-   You should see `13M`, `173157` lines and `428` cells.
+   You should see `2.1M` (the file is gzip-compressed, which is why the commands use `zcat` and
+   `zgrep`), `173157` lines and `428` cells.
 
 2. Read the `maj3_1` entry:
 
    ```bash
-   awk '/cell \("sky130_fd_sc_hd__maj3_1"\)/,/^    }$/' $LIB | wc -l
-   awk '/cell \("sky130_fd_sc_hd__maj3_1"\)/,/^    }$/' $LIB \
+   zcat $LIB | awk '/cell \("sky130_fd_sc_hd__maj3_1"\)/,/^    }$/' | wc -l
+   zcat $LIB | awk '/cell \("sky130_fd_sc_hd__maj3_1"\)/,/^    }$/' \
      | grep -E '^        area :|^        cell_footprint|^        pin \(|^            direction :|^            function :'
    ```
 
@@ -414,8 +415,8 @@ LEF=$REF/lef/sky130_fd_sc_hd.lef
 7. Count the timing tables, each a grid of measured delays:
 
    ```bash
-   awk '/cell \("sky130_fd_sc_hd__maj3_1"\)/,/^    }$/' $LIB | grep -c 'values('
-   grep -c 'values(' $LIB
+   zcat $LIB | awk '/cell \("sky130_fd_sc_hd__maj3_1"\)/,/^    }$/' | grep -c 'values('
+   zgrep -c 'values(' $LIB
    ```
 
 You should see `24` for `maj3_1` and `11101` for the whole library, and a table with a file in
@@ -426,7 +427,7 @@ every row.
 
 | Fact about `maj3_1` | File | What it says |
 |---|---|---|
-| function | liberty, `sky130_fd_sc_hd__tt_025C_1v80.lib` | `(A&B) \| (A&C) \| (B&C)` |
+| function | liberty, `sky130_fd_sc_hd__tt_025C_1v80.lib.gz` | `(A&B) \| (A&C) \| (B&C)` |
 | area | liberty | `10.009600000` |
 | outline (width × height) | LEF, `sky130_fd_sc_hd.lef` | `SIZE 3.680 BY 2.720` |
 | transistors | CDL, `sky130_fd_sc_hd.cdl` | 14 |
@@ -523,7 +524,7 @@ Diagrams:
 - Both scripts, `show.ys` and `bigger.ys`, open with this line:
 
   ```tcl
-  read_liberty -lib /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+  read_liberty -lib /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
   ```
 
   With `-lib`, Yosys reads the library only as a catalogue: cell names, pin names and pin

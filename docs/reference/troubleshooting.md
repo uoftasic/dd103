@@ -67,11 +67,11 @@ aimed at Verilator itself, so the error is about the comment and not a bug in yo
 ## WARNING lines after `make harden`
 
 **Symptom:** In Lab 05, `make harden` ends with three `Passed ✅` lines and then about a dozen
-`WARNING` lines, such as `'PNR_SDC_FILE' is not defined`, `found 2 floating nets` and
+`WARNING` lines, such as `'PNR_SDC_FILE' is not defined`, `default_fanout_load is 0.0` and
 `LEF58_ENCLOSURE with no CUTCLASS is not supported`.
 
 **Cause:** These warnings are normal for a design that has no SDC file and no power source
-location.
+location. Some of them are about the PDK's I/O-pad liberty files rather than your design.
 
 **Fix:** You don't need to do anything, because none of them is a failure. The three ✅ lines are
 the results that matter, and you'll check them properly in Lab 05, Part 8.

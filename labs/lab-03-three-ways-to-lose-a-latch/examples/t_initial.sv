@@ -4,7 +4,7 @@
 //
 // Expect: "Found init rule in ..." and "Set init value: \count = 4'0000".
 //
-//   LIB=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+//   LIB=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
 //   yosys -p "read_verilog -sv t_initial.sv; synth -top t_initial; \
 //             dfflibmap -liberty $LIB; abc -liberty $LIB; opt_clean; \
 //             write_verilog /dev/stdout" 2>/dev/null | grep -B2 'output \[3:0\] count'

@@ -5,13 +5,13 @@
 // flip-flop and every read becomes a multiplexer tree.
 //
 //   yosys -p "read_verilog -sv mem.sv; synth_ice40 -top mem; stat"
-//     -> 53 cells: 29 SB_DFF, 20 SB_LUT4, 4 SB_RAM40_4K
+//     -> 56 cells: 29 SB_DFF, 23 SB_LUT4, 4 SB_RAM40_4K
 //
-//   LIB=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+//   LIB=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
 //   yosys -p "read_verilog -sv mem.sv; synth -top mem; dfflibmap -liberty $LIB; \
 //             abc -liberty $LIB; opt_clean; stat -liberty $LIB"
-//     -> 27684 cells: 16384 edfxtp_1 (= 2048 x 8), 2748 mux4_2
-//        Chip area for module '\mem': 606554.233600     (about 12 seconds to run)
+//     -> 31907 cells: 16384 edfxtp_1 (= 2048 x 8), 2449 mux4_2
+//        Chip area for module '\mem': 622039.084800     (about 11 seconds to run)
 
 module mem (
     input  logic        clk,

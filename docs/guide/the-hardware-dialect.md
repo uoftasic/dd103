@@ -158,7 +158,7 @@ With that change it synthesizes, with exit status 0, to two cells:
 
 ```verilog
 assign y[0] = s[1] | ~(s[0]);
-assign y[1] = s[0] ^ s[1];
+assign y[1] = s[1] ^ s[0];
 ```
 
 If you feed that logic `s = 2'b11`, it returns `y = 2'b01`, a value you never wrote. Yosys took
@@ -255,7 +255,7 @@ Running `synth` on it prints:
 
 ```
 2.2.4. Executing PROC_INIT pass (extract init attributes).
-Found init rule in `\t_initial.$proc$t_initial.sv:18$3'.
+Found init rule in `\t_initial.$t_initial.sv:18$proc$3'.
   Set init value: \count = 4'0000
 ```
 
@@ -301,7 +301,7 @@ you to do.
 You'll come back to these pages rather than read them once:
 
 - [The synthesizable subset](../reference/synthesizable-subset.md) covers most of the constructs
-  on this page and a dozen more, with the exact result each one gives on Yosys 0.68. Look up
+  on this page and a dozen more, with the exact result each one gives on Yosys 0.71. Look up
   your construct before you write it.
 - [When Yosys says syntax error](../reference/yosys-syntax-errors.md) covers what to do when the
   problem is the parser and not the physics, including the two workarounds already installed in

@@ -126,29 +126,31 @@ On the FPGA it becomes:
 
 ```
 === mem ===
-   53 cells
+   56 cells
    29   SB_DFF
-   20   SB_LUT4
+   23   SB_LUT4
     4   SB_RAM40_4K
 ```
 
 The four `SB_RAM40_4K` are block RAMs, dedicated memory hardware that was already sitting on
-the die whether you used it or not, and with them the whole memory comes to 53 cells.
+the die whether you used it or not, and with them the whole memory comes to 56 cells.
 
 On SKY130, with the same `synth` / `dfflibmap` / `abc` / `stat -liberty` flow (the run that took
-about twelve seconds in Lab 01, because it had twenty-seven thousand cells to map), it becomes:
+about eleven seconds in Lab 01, because it had thirty-two thousand cells to map), it becomes:
 
 ```
 === mem ===
-    27684 cells
+    31907 cells
     16384   sky130_fd_sc_hd__edfxtp_1
-     2748   sky130_fd_sc_hd__mux4_2
-   Chip area for module '\mem': 606554.233600
+     2449   sky130_fd_sc_hd__mux4_2
+      915   sky130_fd_sc_hd__mux2i_1
+      106   sky130_fd_sc_hd__mux2_1
+   Chip area for module '\mem': 622039.084800
 ```
 
 As you worked out in Lab 01, 16,384 is exactly 2048 × 8, so there is one physical flip-flop for
-every bit you asked for, plus 2,748 multiplexers to pick out the one you meant. The whole memory
-takes 0.61 mm² of silicon, about 5,500 times the 110 µm² of your adder. The source file is the
+every bit you asked for, plus 3,470 multiplexers to pick out the one you meant. The whole memory
+takes 0.62 mm² of silicon, about 5,600 times the 110 µm² of your adder. The source file is the
 same in both runs; the FPGA could use block RAM that was already on the die, while on SKY130
 every bit has to be built out of flip-flops.
 

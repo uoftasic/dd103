@@ -48,8 +48,8 @@ verilator --lint-only --top alu alu.sv
 ```
 
 ```
-- V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev v5.050
-- Verilator: Built from 0.031 MB sources in 3 modules, into 0.012 MB in 3 C++ files needing 0.000 MB
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+- Verilator: Built from 0.032 MB sources in 4 modules, into 0.014 MB in 3 C++ files needing 0.000 MB
 ```
 
 Verilator reports no errors, so the file is legal SystemVerilog. The gap is in Yosys, and Step 2
@@ -137,7 +137,7 @@ ls -l /foss/tools/yosys/share/yosys/plugins/slang.so
 ```
 
 ```
-lrwxrwxrwx 1 root root 39 Apr 17 13:39 /foss/tools/yosys/share/yosys/plugins/slang.so
+lrwxrwxrwx 1 root root 39 Nov 23 18:34 /foss/tools/yosys/share/yosys/plugins/slang.so
     -> /foss/tools/slang-yosys-plugin/slang.so
 ```
 
@@ -154,14 +154,14 @@ Build succeeded: 0 errors, 0 warnings
 
       108 cells
         2   $_ANDNOT_
-       18   $_AND_
+       11   $_AND_
         7   $_MUX_
-       30   $_NAND_
+       38   $_NAND_
         1   $_NOR_
         1   $_ORNOT_
-       27   $_OR_
-       16   $_XNOR_
-        6   $_XOR_
+       26   $_OR_
+       15   $_XNOR_
+        7   $_XOR_
 ```
 
 So the same file that couldn't get past line 7 now synthesizes to 108 cells.
@@ -183,7 +183,7 @@ sv2v --version
 ```
 
 ```
-sv2v v0.0.13-11-g6662fa5
+sv2v v0.0.13-13-g493a88f
 ```
 
 ```bash
@@ -228,7 +228,7 @@ The reason you can trust either option is that both give you the same hardware, 
 checking that for yourself. Map both through to SKY130:
 
 ```bash
-LIB=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+LIB=/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
 
 # via slang
 yosys -m slang -p "read_slang --top alu alu.sv; synth -top alu;
@@ -243,11 +243,11 @@ yosys -p "read_verilog alu.v; synth -top alu;
 Both print:
 
 ```
-       79  509.238 cells
-   Chip area for module '\alu': 509.238400
+       72  489.219 cells
+   Chip area for module '\alu': 489.219200
 ```
 
-Both paths give 79 cells and 509.2384 µm², identical to four decimal places. The two front ends
+Both paths give 72 cells and 489.2192 µm², identical to four decimal places. The two front ends
 disagree about grammar but agree completely about the hardware, which is what you want from a
 front end.
 
@@ -272,7 +272,7 @@ which is useful the first time you meet an interface or a parameterized package.
 ## In the LibreLane flow
 
 Slang works in the LibreLane flow too. Older write-ups say it doesn't, so it's worth checking for
-yourself: LibreLane 3.1.0.dev3 has a config variable for it.
+yourself: LibreLane 3.1.0.dev6 has a config variable for it.
 
 ```
 Variable(
@@ -289,10 +289,19 @@ Two things in that definition matter. The default is `False`, so you get Yosys's
 unless you ask for slang. And `USE_SYNLIG`, the name older documentation tells you to set, is a
 deprecated alias for `USE_SLANG`. Synlig itself isn't installed in this image, but slang is.
 
-Here is the same ALU with its output registered, run through the real flow. `alu_reg.sv` is a
-one-off wrapper we made for this page (`src/alu.sv` with its outputs flopped), so you won't find it
-in the lab packages. To reproduce the result, try the flag on a SystemVerilog design of your own,
-and keep in mind that the areas below belong to our wrapper. This is the run without the flag:
+Here is the same ALU with its outputs registered, run through the real flow. The design is
+`alu_reg.sv`, which is Lab 02's `src/alu.sv` with a clock input added and both outputs
+registered. It ships in Lab 02's
+[`examples/alu_reg/`](https://github.com/uoftasic/dd103/tree/main/labs/lab-02-rtl-becomes-gates/examples/alu_reg)
+directory as `src/alu_reg.sv`, next to the `config.json` below, so you can run every step on this
+page yourself:
+
+```bash
+cd labs/lab-02-rtl-becomes-gates/examples/alu_reg
+librelane config.json
+```
+
+This is the config as it ships, with the flag off:
 
 ```json
 {
@@ -308,10 +317,10 @@ and keep in mind that the areas below belong to our wrapper. This is the run wit
 
 ```
 ───────────────────────── Lint Errors Checker ─────────────────────────
-[00:14:54] INFO     Check for Lint errors clear.
-[00:14:54] VERBOSE  Running 'Yosys.JsonHeader' at ...
-/work/src/alu_reg.sv:7: ERROR: syntax error, unexpected TOK_IMPORT, expecting
-[00:14:54] ERROR    Subprocess had a non-zero exit.
+[04:01:56] INFO     Check for Lint errors clear.
+[04:01:56] VERBOSE  Running 'Yosys.JsonHeader' at ...
+.../examples/alu_reg/src/alu_reg.sv:7: ERROR: syntax error, unexpected TOK_IMPORT, expecting
+[04:01:56] ERROR    Subprocess had a non-zero exit.
 ```
 
 It's worth reading those lines together. `Check for Lint errors clear.` means Verilator, the
@@ -319,28 +328,32 @@ full SystemVerilog parser, has accepted your file, and one step later Yosys stop
 lines of log show the whole problem this page is about, and they're why "my code looks fine" is
 usually a correct observation.
 
-Now change one value:
+Now change one value in `config.json` and run `librelane config.json` again:
 
 ```json
   "USE_SLANG": true,
 ```
 
 ```
-real	1m3.624s
+[06:54:54] INFO     Flow complete.
+Classic - Stage 80 - Report Manufacturability ━━━━━━━━━━━━━━━━━━━━ 80/80 0:02:52
 ```
+
+The table comes from that run of `examples/alu_reg/`. The GDS row is the size of
+`runs/<tag>/final/gds/alu_reg.gds`, and the other rows are from `runs/<tag>/final/metrics.json`.
 
 | Metric | Value |
 |---|---|
-| die area | 3641.21 µm² |
-| core area | 1921.84 µm² |
-| utilization | 69.9 % |
-| setup worst slack | +10.92 ns (20 ns clock) |
+| die area | 4386.87 µm² |
+| core area | 2432.33 µm² |
+| utilization | 62.9 % |
+| setup worst slack | +9.85 ns (20 ns clock) |
 | antenna violations | 0 |
 | total violations | 0 |
-| GDS | 435,700 bytes |
+| GDS | 745,868 bytes |
 
 With the flag on, the file that couldn't get past line 7 becomes a finished chip layout with no
-violations, in 64 seconds.
+violations. The run took about three minutes in a container limited to 2 CPUs.
 
 ## Triage, in order
 

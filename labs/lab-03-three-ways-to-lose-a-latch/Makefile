@@ -1,5 +1,5 @@
 # Lab 03 — Three ways to lose a latch
-# Runs inside hpretl/iic-osic-tools:2026.08 (Yosys 0.68, Verilator 5.050, Icarus 14.0).
+# Runs inside hpretl/iic-osic-tools:2026.11 (Yosys 0.71, Verilator 5.054, Icarus 14.0).
 #
 #   make          everything, in order
 #   make latch    the three-way synthesis contrast
@@ -9,7 +9,7 @@
 #   make comb     the mirror-image mistake, in always_comb
 #   make width    the trap lint does not catch
 
-LIB  := /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+LIB  := /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
 RES  := $(CURDIR)/results
 BARS := bar_comb bar_star bar_unique bar_fixed
 

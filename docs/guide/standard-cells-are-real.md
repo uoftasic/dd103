@@ -8,7 +8,7 @@ Since [Lab 01](../labs/lab-01-one-adder-two-targets-overview.md) you have been p
 this path:
 
 ```
-/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
 ```
 
 Pointing Yosys at it is what makes `stat` print square micrometres instead of a bare cell count.
@@ -37,14 +37,15 @@ real one is the most useful thing on this page.
 
 ## The size of the library
 
-The liberty file is 13 MB and 173,157 lines long, and if you count its `cell (` entries you
-get 428. That is the library's whole vocabulary, so every gate in every design that uses this
+The liberty file is 13 MB of text and 173,157 lines long, and if you count its `cell (` entries
+you get 428. The image ships it gzip-compressed, as a 2.1 MB `.lib.gz`, and Yosys and OpenSTA
+read the compressed file directly; to read it yourself, use `zcat`, `zgrep` or `zless`. That is the library's whole vocabulary, so every gate in every design that uses this
 library is one of those 428 cells.
 
 Big chips also contain parts that aren't standard cells, and those live in sibling directories
 under `/foss/pdks/sky130A/libs.ref/`: `sky130_sram_macros` (memory blocks), `sky130_fd_io` (the
 pads that connect the chip to the outside world) and `sky130_fd_pr` (raw transistors, for analog
-design). Everything you build in DD103 comes out of the one `.lib` file.
+design). Everything you build in DD103 comes out of the one liberty file.
 
 ## What a design uses
 
@@ -52,10 +53,10 @@ The counter from [What synthesis does](../guide/synthesis-is-translation.md) cam
 cells:
 
 ```
-        1    6.256   sky130_fd_sc_hd__a31oi_1
+        1    5.005   sky130_fd_sc_hd__a21oi_1
         4  100.096   sky130_fd_sc_hd__dfrtp_1
         1    6.256   sky130_fd_sc_hd__lpflow_isobufsrc_1
-        1    3.754   sky130_fd_sc_hd__nand2_1
+        1    5.005   sky130_fd_sc_hd__nand3_1
         1    6.256   sky130_fd_sc_hd__nand4_1
         2   17.517   sky130_fd_sc_hd__xnor2_1
         1    8.758   sky130_fd_sc_hd__xor2_1
@@ -293,12 +294,12 @@ what you can order from it depends on who takes the order.
 
 ## Process corners
 
-The file you have been using is one of 18 `.lib` files in
-`/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/`, 329 MB in all, and every one of them has the
+The file you have been using is one of 18 `.lib.gz` files in
+`/foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/`, 329 MB once decompressed, and every one of them has the
 same 428 cells. What differs between them is the set of conditions the timing was characterised
 under, and the filename tells you which:
 
-`sky130_fd_sc_hd__` `tt` `_` `025C` `_` `1v80` `.lib`
+`sky130_fd_sc_hd__` `tt` `_` `025C` `_` `1v80` `.lib.gz`
 
 - `tt` is typical-typical, meaning the transistors came out of the fab at nominal speed. The
   files next to it use `ff` (fast) and `ss` (slow).

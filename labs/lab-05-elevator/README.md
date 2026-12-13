@@ -5,8 +5,8 @@ Writeup: [`docs/labs/lab-05-elevator-overview.md`](../../docs/labs/lab-05-elevat
 In this lab you design a 4-floor elevator controller from a state table and take it all the way
 to a `.gds` file that passes DRC, LVS and antenna signoff.
 
-Run everything inside the workbench, `hpretl/iic-osic-tools:2026.08`, which ships Verilator 5.050,
-Icarus 14.0, Yosys 0.68 and LibreLane 3.1.0.dev3.
+Run everything inside the workbench, `hpretl/iic-osic-tools:2026.11`, which ships Verilator 5.054,
+Icarus 14.0, Yosys 0.71 and LibreLane 3.1.0.dev6.
 
 ```bash
 . /foss/designs/common/.designinit
@@ -64,15 +64,15 @@ TODO(2) marks the state you add to hold the doors open while the timer runs.
 ## Reference numbers
 
 These are from the skeleton and the reference implementation, `solutions/elevator.sv`, on
-`hpretl/iic-osic-tools:2026.08`:
+`hpretl/iic-osic-tools:2026.11`:
 
 | | Skeleton | Finished |
 |---|---|---|
-| `yosys` cells / area | 43 / 382.87 µm² | 80 / 766.99 µm² |
+| `yosys` cells / area | 43 / 376.61 µm² | 76 / 764.48 µm² |
 | flip-flops | 7 | 17 |
-| sequential share of area | 46.08 % | 55.63 % |
+| sequential share of area | 46.84 % | 55.81 % |
 
-The LibreLane `Classic` flow runs 80 stages. In a container limited to 2 CPUs and 3 GB it took
-2 min 15 s of wall-clock time, with a peak RSS of 652 MB. It produces a 58.31 × 69.03 µm die
-(4025.14 µm²) with +12.39 ns of setup slack and +0.128 ns of hold slack on a 20 ns clock, and the
-DRC, LVS and antenna checks all report 0.
+The LibreLane `Classic` flow runs 80 stages. Three runs in a container limited to 2 CPUs and 3 GB,
+on a machine with no other jobs running, took between 2 min 8 s and 2 min 40 s of wall-clock time,
+with a peak RSS of 653 MB. It produces a 65.87 × 76.59 µm die (5044.98 µm²) with +12.27 ns of setup slack and
++0.124 ns of hold slack on a 20 ns clock, and the DRC, LVS and antenna checks all report 0.

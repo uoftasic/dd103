@@ -6,8 +6,8 @@ This package draws the same module twice in one Yosys session, first with your o
 and then with the SKY130 cell names it was mapped to. The writeup also uses `src/counter.sv` and
 the SKY130 library files directly, outside `make`.
 
-Everything runs inside the workbench image `hpretl/iic-osic-tools:2026.08` (Yosys 0.68,
-graphviz 2.43.0, cairosvg 2.9.0).
+Everything runs inside the workbench image `hpretl/iic-osic-tools:2026.11` (Yosys 0.71,
+graphviz 2.43.0, cairosvg 2.9.1).
 
 ```bash
 cd labs/lab-02-rtl-becomes-gates
@@ -34,6 +34,7 @@ Open the SVGs in the noVNC desktop's file manager, or with
 | `src/ripple4.sv` | Four of them in a chain. Used by `make bigger` only. |
 | `src/counter.sv` | Not built by `make`. The 4-bit counter used in Part 3 of the writeup and in [What synthesis does](../../docs/guide/synthesis-is-translation.md). |
 | `src/alu.sv` | Not built by `make`, and deliberately unreadable by Yosys's built-in parser. The worked example in [When Yosys says syntax error](../../docs/reference/yosys-syntax-errors.md). Verilator lints it clean; `yosys` stops at `alu.sv:7`. |
+| `examples/alu_reg/` | Not built by `make`. `examples/alu_reg/src/alu_reg.sv` is `src/alu.sv` with a clock input and both outputs registered, and `config.json` is the LibreLane config from [When Yosys says syntax error](../../docs/reference/yosys-syntax-errors.md#in-the-librelane-flow). Run `librelane config.json` in that directory: it stops at `alu_reg.sv:7` as shipped, and with `"USE_SLANG": true` it gives the die area, slack and GDS size in that page's table. |
 | `show.ys` | RTL view, then gate view, in one session. |
 | `bigger.ys` | The same on `ripple4`. |
 | `Makefile` | `all`, `bigger`, `png`, `sizes`, `clean`. |
@@ -76,7 +77,7 @@ Measured on this image, in points (72 pt = 1 inch):
   directions without any of the cells' logic. Without that line `show` doesn't know which pins
   are outputs, so it draws the arrows on `sum` and `cout` the wrong way round.
 
-## Reference numbers (Yosys 0.68, sky130A)
+## Reference numbers (Yosys 0.71, sky130A)
 
 ```
 === fulladder ===

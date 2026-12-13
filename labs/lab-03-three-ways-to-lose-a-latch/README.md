@@ -2,8 +2,8 @@
 
 Writeup: [`docs/labs/lab-03-three-ways-to-lose-a-latch-overview.md`](../../docs/labs/lab-03-three-ways-to-lose-a-latch-overview.md)
 
-The package runs inside the workbench `hpretl/iic-osic-tools:2026.08` (Yosys 0.68, Verilator
-5.050, Icarus Verilog 14.0). None of the targets take arguments, and the Makefile already knows
+The package runs inside the workbench `hpretl/iic-osic-tools:2026.11` (Yosys 0.71, Verilator
+5.054, Icarus Verilog 14.0). None of the targets take arguments, and the Makefile already knows
 every path it needs, so you don't have to type any.
 
 ```bash
@@ -40,7 +40,7 @@ make            # all six targets below, about 2 s
 The Makefile writes every Yosys log, netlist and compiled testbench to `results/`, which is
 gitignored apart from `.gitkeep`.
 
-## Reference numbers (Yosys 0.68, sky130A)
+## Reference numbers (Yosys 0.71, sky130A)
 
 ```
 bar_comb     exit 1   ERROR: Latch inferred ... from always_comb process

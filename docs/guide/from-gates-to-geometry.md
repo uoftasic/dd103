@@ -10,7 +10,7 @@ Everything you've produced so far has been a list: `stat` gave you a list of cel
 netlist is a list of connections. Nothing in a list has a position, a size or a wire, but a chip
 is geometry. It's rectangles of metal and doped silicon at specific coordinates, which a mask shop
 turns into glass plates. Turning the list into geometry is called **place and route**, and
-LibreLane does it in about a minute.
+LibreLane does it in about two minutes.
 
 Keep in mind that a zero exit code doesn't mean you have a clean chip. The last section of this
 page shows a run that exited with zero and printed three green ticks, and still produced a useless
@@ -47,24 +47,21 @@ the floorplanner to pick one for you.
 > `PDK` in every config.
 
 Check your LibreLane version (Lab 01, Part 1) before you compare any number on this page with
-your own, because the course is pinned to LibreLane 3.1.0.dev3. If you find a tutorial that says
+your own, because the course is pinned to LibreLane 3.1.0.dev6. If you find a tutorial that says
 `openlane` instead of `librelane`, it's about a different tool from a different year;
 [OpenLane, OpenLane 2, LibreLane](../reference/the-name-history.md) explains the names.
 
 ## The run directory
 
 ```
-[00:36:25] INFO     Flow complete.
-Classic - Stage 80 - Report Manufacturability ━━━━━━━━━━━━━━━━━━━━ 80/80 0:00:56
-
-real	0m57.449s
-LIBRELANE EXIT: 0
+[06:47:17] INFO     Flow complete.
+Classic - Stage 80 - Report Manufacturability ━━━━━━━━━━━━━━━━━━━━ 80/80 0:01:49
 ```
 
-That run went through eighty stages in fifty-seven seconds, on a six-core laptop with 7.5 GB of
-RAM, for a seventeen-cell state machine. The stage that needed the most memory was detailed
-routing, which peaked at 598 MiB, and every step writes its own `*.process_stats.json` if you want
-to check yours. So your machine won't be what limits you here.
+That run went through eighty stages in 1 min 50 s of wall-clock time, on a six-core machine with
+no other jobs running, for a seventeen-cell state machine. The stage that needed the most
+memory was Magic's streamout, which peaked at 652 MiB, and every step writes its own
+`*.process_stats.json` if you want to check yours. So your machine won't be what limits you here.
 
 The run directory, `runs/<tag>/`, contains:
 
@@ -139,37 +136,41 @@ in `06-yosys-synthesis/yosys-synthesis.log` is:
 ```
 === vending ===
 
-       17  252.742 cells
-        1    8.758   sky130_fd_sc_hd__a21o_2
-        2   22.522   sky130_fd_sc_hd__a221o_2
-        2   20.019   sky130_fd_sc_hd__a22o_2
-        3   22.522   sky130_fd_sc_hd__and2_2
-        1    8.758   sky130_fd_sc_hd__and2b_2
-        5  131.376   sky130_fd_sc_hd__dfrtp_2
-        1   26.275   sky130_fd_sc_hd__dfstp_2
+       24  280.269 cells
+        1    7.507   sky130_fd_sc_hd__a21o_1
+        1    6.256   sky130_fd_sc_hd__and2_1
+        1    5.005   sky130_fd_sc_hd__buf_2
+        2   22.522   sky130_fd_sc_hd__buf_6
+        5   125.12   sky130_fd_sc_hd__dfrtp_1
+        1   26.275   sky130_fd_sc_hd__dfstp_1
+        3   30.029   sky130_fd_sc_hd__mux2i_1
+        4   15.014   sky130_fd_sc_hd__nand2_1
+        1    3.754   sky130_fd_sc_hd__nor2_1
         1    6.256   sky130_fd_sc_hd__nor2_2
-        1    6.256   sky130_fd_sc_hd__or2_2
+        3   26.275   sky130_fd_sc_hd__o21ai_2
+        1    6.256   sky130_fd_sc_hd__or2_1
 ```
 
-That's seventeen cells, the same count you got by hand, but they take 252.74 µm² instead of
-231.47, because every cell in LibreLane's list is a `_2`, where your hand run mostly produced
-`_1`s. Those suffixes are drive strengths. A `_2` cell has wider transistors, so it can charge a
-longer wire faster, and it costs more area. LibreLane picks the stronger family from the start because it knows real wires are
-coming, which your bare `abc` run didn't allow for.
+That's twenty-four cells where you got seventeen by hand, and they take 280.27 µm² instead of
+231.47. The flip-flops are the same six; the difference is in the logic. Your hand `abc` run
+looked for the smallest circuit. LibreLane runs ABC with `SYNTH_STRATEGY` set to `DELAY 4` (see
+`resolved.json`), which looks for short paths instead, so it spends area on three buffers
+(`buf_2` and two `buf_6`) and on `_2` versions of some gates. Those suffixes are drive strengths.
+A `_2` cell has wider transistors, so it can charge a longer wire faster, and it costs more area.
 
 ### `13-openroad-floorplan`: floorplan
 
 ```
 [INFO IFP-0107] Defining die area using utilization: 35.00% and aspect ratio: 1.
-[INFO IFP-0102] Core area:                          653.126 um^2
-[INFO] Floorplanned on a die area of 0.0 0.0 37.91 48.63 (µm).
-[INFO] Floorplanned on a core area of 5.52 10.88 32.2 35.36 (µm).
+[INFO IFP-0102] Core area:                          763.232 um^2
+[INFO] Floorplanned on a die area of 0.0 0.0 39.335 50.055 (µm).
+[INFO] Floorplanned on a core area of 5.52 10.88 33.58 38.08 (µm).
 ```
 
 `FP_CORE_UTIL: 35` said "let the cells occupy 35 % of the core", so the tool worked out a
-rectangle that allows that: 37.91 × 48.63 µm, or 1843.56 µm² of die. Inside the die is a smaller
+rectangle that allows that: 39.335 × 50.055 µm, or 1968.91 µm² of die. Inside the die is a smaller
 core where standard cells may sit, with a margin around it for power rails and I/O. The chip is
-now 38 micrometres wide, which is narrower than a human hair (50 to 100 µm).
+now 39 micrometres wide, which is narrower than a human hair (50 to 100 µm).
 
 ### `28-openroad-globalplacement`: placement
 
@@ -202,38 +203,32 @@ likely to struggle:
 
 ```
 [INFO DRT-0195] Start 0th optimization iteration.
-[INFO DRT-0199]   Number of violations = 7.
-[INFO DRT-0195] Start 1st optimization iteration.
-[INFO DRT-0199]   Number of violations = 4.
-[INFO DRT-0195] Start 2nd optimization iteration.
-[INFO DRT-0199]   Number of violations = 9.
-[INFO DRT-0195] Start 3rd guides tiles iteration.
 [INFO DRT-0199]   Number of violations = 2.
-[INFO DRT-0195] Start 4th guides tiles iteration.
+[INFO DRT-0195] Start 1st optimization iteration.
 [INFO DRT-0199]   Number of violations = 1.
-[INFO DRT-0195] Start 5th guides tiles iteration.
+[INFO DRT-0195] Start 2nd optimization iteration.
 [INFO DRT-0199]   Number of violations = 1.
-[INFO DRT-0195] Start 6th stubborn tiles iteration.
+[INFO DRT-0195] Start 3rd guides tiles iteration.
 [INFO DRT-0199]   Number of violations = 0.
 ```
 
-The violation count goes 7, 4, 9, 2, 1, 1, 0, so it got worse at iteration 2. That's normal: the
-router rips up wires it has already placed to make room for ones it can't otherwise finish. The
-number to look at is the last one, which should be 0. If a run ends with a non-zero count here,
+The violation count goes 2, 1, 1, 0. On a bigger design it can also go up between iterations.
+That's normal: the router rips up wires it has already placed to make room for ones it can't
+otherwise finish. The number to look at is the last one, which should be 0. If a run ends with a non-zero count here,
 the design can't be routed at the density you asked for, and the usual fix is to lower
 `PL_TARGET_DENSITY_PCT` so that the cells spread out.
 
-The result is 526 µm of wire:
+The result is 516 µm of wire:
 
 ```
-Total wire length = 526 um.
+Total wire length = 516 um.
 Total wire length on LAYER li1 = 0 um.
-Total wire length on LAYER met1 = 206 um.
-Total wire length on LAYER met2 = 274 um.
-Total wire length on LAYER met3 = 45 um.
+Total wire length on LAYER met1 = 225 um.
+Total wire length on LAYER met2 = 242 um.
+Total wire length on LAYER met3 = 47 um.
 ```
 
-That's half a millimetre of metal in a chip 38 µm across, spread over three routing layers. The
+That's half a millimetre of metal in a chip 39 µm across, spread over three routing layers. The
 flow was allowed to go up to `met5` (see `RT_MAX_LAYER` in `resolved.json`), but the vending
 machine never needed `met4` or `met5`. It's congestion that forces a design onto the higher
 layers, and this one wasn't congested enough to need them.
@@ -242,7 +237,7 @@ layers, and this one wasn't congested enough to need them.
 
 ```
 > gds read /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/gds/sky130_fd_sc_hd.gds
-   Copying output for cell sky130_fd_sc_hd__dfstp_2 from $PDKPATH/libs.ref/sky130_fd_sc_hd/gds/sky130_fd_sc_hd.gds
+   Copying output for cell sky130_fd_sc_hd__dfstp_1 from $PDKPATH/libs.ref/sky130_fd_sc_hd/gds/sky130_fd_sc_hd.gds
    Copying output for cell sky130_fd_sc_hd__fill_1 from $PDKPATH/libs.ref/sky130_fd_sc_hd/gds/sky130_fd_sc_hd.gds
 ```
 
@@ -253,48 +248,50 @@ tool, so that `63-klayout-xor` can compare the two results.
 
 ## Cells added by the flow
 
-Yosys handed the flow 17 cells, but the `count__class` entries in `final/metrics.json` show that
+Yosys handed the flow 24 cells, but the `count__class` entries in `final/metrics.json` show that
 a good deal more than that ended up on the die:
 
 ```
 antenna_cell 4
+buffer 3
 clock_buffer 4
-fill_cell 57
-multi_input_combinational_cell 11
+fill_cell 69
+multi_input_combinational_cell 15
 sequential_cell 6
-tap_cell 5
+tap_cell 12
 timing_repair_buffer 11
 ```
 
 | Class | Count | What it is |
 |---|---|---|
 | `sequential_cell` | 6 | your flip-flops |
-| `multi_input_combinational_cell` | 11 | your logic |
+| `multi_input_combinational_cell` | 15 | your logic |
+| `buffer` | 3 | the buffers synthesis added |
 | `timing_repair_buffer` | 11 | buffers and delay cells the resizer added once the wires were real |
 | `clock_buffer` | 4 | the clock tree from stage 35 |
-| `tap_cell` | 5 | well taps, which tie the substrate to power so the chip does not latch up |
+| `tap_cell` | 12 | well taps, which tie the substrate to power so the chip does not latch up |
 | `antenna_cell` | 4 | protection diodes, see below |
-| `fill_cell` | 57 | inert filler that makes the rows continuous |
-| total instances | 98 | |
+| `fill_cell` | 69 | inert filler that makes the rows continuous |
+| total instances | 124 | |
 
-Your 17 cells are the first two rows of the table. To make them manufacturable, the physical flow
-added 24 more real cells, and then 57 fill cells, because a standard-cell row with gaps in it isn't
-a legal shape. So 41 of the 98 instances are real cells, and only 17 of those are the ones your
-design asked for. (Forty-six of the fillers are `decap_3` decoupling capacitors, which do earn
-their space by holding local charge for the gates around them. The rest are inert.)
+Your 24 cells are the first three rows of the table. To make them manufacturable, the physical
+flow added 31 more real cells, and then 69 fill cells, because a standard-cell row with gaps in it
+isn't a legal shape. So 55 of the 124 instances are real cells, and only 24 of those are the ones
+synthesis built for your design. (Forty-four of the fillers are `decap` decoupling capacitors,
+which do earn their space by holding local charge for the gates around them. The rest are inert.)
 
 Following the area outward, from your cells to the edge of the die, shows where a chip's size
 goes:
 
 | Metric | µm² | What it covers |
 |---|---|---|
-| your 17 cells | 252.74 | `sequential_cell` 157.65 + `multi_input_combinational_cell` 95.09, exactly the number `06-yosys-synthesis` printed |
-| `design__instance__area__stdcell` | 461.69 | those, plus every buffer, tap and diode the flow added |
-| `design__core__area` | 653.13 | the region where cells may sit. `design__instance__utilization` says 70.7 % of it is real cells, and filler occupies the rest, which is why `design__instance__area` also comes out at 653.13 |
-| `design__die__area` | 1843.56 | the whole chip, including the margin around the core |
+| your 24 cells | 280.27 | `sequential_cell` 151.40 + `multi_input_combinational_cell` 101.35 + `buffer` 27.53, exactly the number `06-yosys-synthesis` printed |
+| `design__instance__area__stdcell` | 469.20 | those, plus every buffer, tap and diode the flow added |
+| `design__core__area` | 763.23 | the region where cells may sit. `design__instance__utilization` says 61.5 % of it is real cells, and filler occupies the rest, which is why `design__instance__area` also comes out at 763.23 |
+| `design__die__area` | 1968.91 | the whole chip, including the margin around the core |
 
-The logic you wrote takes up 13.7 % of the silicon you pay for. That's normal, and the rest is
-what it costs to turn seventeen gates into something a factory can print.
+The logic you wrote takes up 14.2 % of the silicon you pay for. That's normal, and the rest is
+what it costs to turn twenty-four cells into something a factory can print.
 
 ## The `final/` directory
 
@@ -312,7 +309,7 @@ view of it.
 
 | View | File | Who needs it |
 |---|---|---|
-| `gds/` | `vending.gds`, 172,136 bytes | the foundry. It's the polygons, which makes it the chip itself. |
+| `gds/` | `vending.gds`, 196,008 bytes | the foundry. It's the polygons, which makes it the chip itself. |
 | `nl/` | `vending.nl.v` | the gate-level netlist: cells and connections, with no geometry. Simulate this to show that the flow didn't change your logic. |
 | `pnl/` | powered netlist | the same netlist with `VPWR`/`VGND` on every cell, which is what LVS compares against |
 | `def/` | `vending.def` | placement and routing as text: every cell's x/y, every wire's path |
@@ -400,11 +397,11 @@ for them:
 
 | Metric | Value | Read it as |
 |---|---|---|
-| `design__die__area` | 1843.56 | µm² of silicon you pay for |
-| `design__instance__count` | 98 | everything on the die |
-| `design__instance__utilization` | 0.706897 | 70.7 % of the core is cells |
-| `timing__setup__ws` | +12.95 | ns of slack at the slowest corner; positive means it passes |
-| `timing__hold__ws` | +0.117 | ns of hold slack; positive means it passes |
+| `design__die__area` | 1968.91 | µm² of silicon you pay for |
+| `design__instance__count` | 124 | everything on the die |
+| `design__instance__utilization` | 0.614754 | 61.5 % of the core is cells |
+| `timing__setup__ws` | +13.38 | ns of slack at the slowest corner; positive means it passes |
+| `timing__hold__ws` | +0.108 | ns of hold slack; positive means it passes |
 | `magic__drc_error__count` | 0 | |
 | `klayout__drc_error__count` | 0 | a second opinion from a different tool |
 | `design__lvs_error__count` | 0 | |
@@ -414,8 +411,8 @@ for them:
 Those last five zeros are what makes a chip clean, so when you change your RTL and re-run, check
 them first, before you look at area.
 
-> `timing__setup__ws = +12.95 ns` against a `CLOCK_PERIOD` of 20 means the longest path takes
-> about 7 ns when you allowed 20, so you could have asked for a period of 8.
+> `timing__setup__ws = +13.38 ns` against a `CLOCK_PERIOD` of 20 means the longest path takes
+> about 6.6 ns when you allowed 20, so you could have asked for a period of 7.
 > [Carry delay and static timing](../guide/the-carry-has-to-walk.md) explains where that number
 > comes from.
 
@@ -451,7 +448,7 @@ This run went through all eighty stages with zero errors, printed three green ti
 log:
 
 ```
-Generating RTLIL representation for module `\sg13g2_a21oi_1'.
+ABC RESULTS:    sg13g2_a21oi_1 cells:        1
 ...
 > gds read /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_io/gds/sg13g2_io.gds
 Reading "sg13g2_IOPadIOVdd".
@@ -459,7 +456,7 @@ Reading "sg13g2_IOPadIOVdd".
 
 `sg13g2` is IHP SG13G2, a 130 nm BiCMOS process from a German foundry. It's a perfectly good PDK,
 but it isn't the one this course, your cell library or any number you've measured is based on.
-The die came out at 2420.4 µm² instead of 1843.56, because the technology, the cells and
+The die came out at 2525.64 µm² instead of 1968.91, because the technology, the cells and
 everything else were different. Nothing in the flow mentioned the switch, because as far as the
 tool could tell, you asked for it.
 
@@ -485,8 +482,8 @@ should read:
 ```
 
 Checking it takes a moment, and there's another check that's just as cheap: your final netlist should be full of
-`sky130_fd_sc_hd__` cell names. Counting the matching lines in `final/nl/vending.nl.v` gives 98,
-one per instance on the die, which is the same 98 the metrics counted. If the count is `0`, you
+`sky130_fd_sc_hd__` cell names. Counting the matching lines in `final/nl/vending.nl.v` gives 124,
+one per instance on the die, which is the same 124 the metrics counted. If the count is `0`, you
 hardened your design in somebody else's technology.
 
 > Most real chip-design failures look like this one: a run that succeeds at the wrong thing,

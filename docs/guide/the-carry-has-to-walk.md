@@ -52,7 +52,7 @@ Static timing analysis (STA) answers a question that simulation doesn't ask: ove
 input, what is the slowest path from anywhere to anywhere? It doesn't need test vectors. Instead
 it walks the graph of cells, adds up the delay each one contributes, and reports the worst total.
 
-The tool in your workbench is OpenSTA, at `/foss/tools/bin/sta`, version `3.1.0`.
+The tool in your workbench is OpenSTA, at `/foss/tools/bin/sta`, version `3.2.0`.
 
 > **Do not use `yosys ... sta`.** Yosys has a built-in `sta` command, and it does not work on
 > the SKY130 liberty in this image. If you give it your mapped netlist, it stops at the first
@@ -85,7 +85,7 @@ elaboration, which is how one file gives you every width.
 The package ships this as `scripts/timing.tcl`:
 
 ```tcl
-read_liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+read_liberty /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
 read_verilog $env(NETLIST)
 link_design ripple
 create_clock -name clk -period 100
@@ -112,10 +112,10 @@ Path Type: max
    0.000    0.000   clock network delay (ideal)
    0.000    0.000 v input external delay
    0.000    0.000 v b[0] (in)
-   0.370    0.370 v _08_/X (sky130_fd_sc_hd__maj3_1)
-   0.392    0.761 v _11_/X (sky130_fd_sc_hd__maj3_1)
-   0.392    1.153 v _14_/X (sky130_fd_sc_hd__maj3_1)
-   0.328    1.481 v _17_/X (sky130_fd_sc_hd__maj3_1)
+   0.370    0.370 v _11_/X (sky130_fd_sc_hd__maj3_1)
+   0.392    0.761 v _14_/X (sky130_fd_sc_hd__maj3_1)
+   0.392    1.153 v _17_/X (sky130_fd_sc_hd__maj3_1)
+   0.328    1.481 v _10_/X (sky130_fd_sc_hd__maj3_1)
    0.000    1.481 v cout (out)
             1.481   data arrival time
 ```
@@ -242,34 +242,34 @@ report_checks -path_delay max -digits 3
 OpenSTA reports:
 
 ```
-Startpoint: _62_ (rising edge-triggered flip-flop clocked by clk)
-Endpoint: _60_ (rising edge-triggered flip-flop clocked by clk)
+Startpoint: _51_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _49_ (rising edge-triggered flip-flop clocked by clk)
 
-   0.000    0.000 ^ _62_/CLK (sky130_fd_sc_hd__dfxtp_1)
-   0.282    0.282 v _62_/Q (sky130_fd_sc_hd__dfxtp_1)
-   0.111    0.393 ^ _18_/Y (sky130_fd_sc_hd__nor2_1)
-   0.124    0.517 v _20_/Y (sky130_fd_sc_hd__o21ai_0)
-   0.399    0.916 v _22_/X (sky130_fd_sc_hd__maj3_1)
-   0.392    1.308 v _24_/X (sky130_fd_sc_hd__maj3_1)
-   0.392    1.700 v _26_/X (sky130_fd_sc_hd__maj3_1)
-   0.392    2.092 v _28_/X (sky130_fd_sc_hd__maj3_1)
-   0.392    2.485 v _30_/X (sky130_fd_sc_hd__maj3_1)
-   0.348    2.833 v _32_/X (sky130_fd_sc_hd__maj3_1)
-   0.000    2.833 v _60_/D (sky130_fd_sc_hd__dfxtp_1)
+   0.000    0.000 ^ _51_/CLK (sky130_fd_sc_hd__dfxtp_1)
+   0.282    0.282 v _51_/Q (sky130_fd_sc_hd__dfxtp_1)
+   0.111    0.393 ^ _28_/Y (sky130_fd_sc_hd__nor2_1)
+   0.124    0.517 v _35_/Y (sky130_fd_sc_hd__o21ai_0)
+   0.399    0.916 v _37_/X (sky130_fd_sc_hd__maj3_1)
+   0.392    1.308 v _39_/X (sky130_fd_sc_hd__maj3_1)
+   0.392    1.700 v _18_/X (sky130_fd_sc_hd__maj3_1)
+   0.392    2.092 v _20_/X (sky130_fd_sc_hd__maj3_1)
+   0.392    2.485 v _22_/X (sky130_fd_sc_hd__maj3_1)
+   0.348    2.833 v _33_/X (sky130_fd_sc_hd__maj3_1)
+   0.000    2.833 v _49_/D (sky130_fd_sc_hd__dfxtp_1)
             2.833   data arrival time
 
    3.000    3.000   clock clk (rise edge)
-            3.000 ^ _60_/CLK (sky130_fd_sc_hd__dfxtp_1)
+            3.000 ^ _49_/CLK (sky130_fd_sc_hd__dfxtp_1)
   -0.127    2.873   library setup time
             2.873   data required time
 -----------------------------------------------------------
             0.040   slack (MET)
 ```
 
-The path now starts and ends at flip-flops, `_62_/Q` to `_60_/D`, which is what a real path in a
+The path now starts and ends at flip-flops, `_51_/Q` to `_49_/D`, which is what a real path in a
 real chip looks like. Three things appear that were not in the combinational report:
 
-- The 0.282 ns at `_62_/Q` is the clock-to-Q delay. The launching flip-flop doesn't produce its
+- The 0.282 ns at `_51_/Q` is the clock-to-Q delay. The launching flip-flop doesn't produce its
   output the instant the edge arrives; it takes 282 ps.
 - There are six `maj3_1` cells rather than eight. Because you tied `cin` to `1'b0`, synthesis
   folded bits 0 and 1 into a `nor2` and an `o21ai`. Fixing an input to a constant lets synthesis
@@ -321,7 +321,7 @@ fix the worst path, whatever was second becomes the new worst.
 
 Every number on this page also depends on the conditions it was measured under. The liberty file
 is named `sky130_fd_sc_hd__tt_025C_1v80`, which means typical silicon, 25 °C and 1.80 V, and it's
-one of 18 `.lib` files in that directory. If you point `read_liberty` at two of the others and
+one of 18 `.lib.gz` files in that directory. If you point `read_liberty` at two of the others and
 re-run the 4-bit adder with nothing else changed, you get:
 
 | Liberty file | Meaning | Worst path |

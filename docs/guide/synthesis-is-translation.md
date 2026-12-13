@@ -33,14 +33,14 @@ endmodule
 
 The ASIC flow for it is a single Yosys command line: `read_verilog -sv`, then
 `synth -top counter`, `dfflibmap -liberty`, `abc -liberty`, `opt_clean` and `stat -liberty`, with
-every `-liberty` pointed at the SKY130 liberty file. On this counter it prints 627 lines. Yosys
+every `-liberty` pointed at the SKY130 liberty file. On this counter it prints 658 lines. Yosys
 numbers every pass it runs, so if you keep only the lines that start with a number, you're left
 with the top-level steps:
 
 ```
 1. Executing Verilog-2005 frontend: counter.sv
 2. Executing SYNTH pass.
-3. Executing DFFLIBMAP pass (mapping DFF cells to sequential cells from liberty file).
+3. Executing DFFLIBMAP pass (mapping DFF/DLATCH cells to sequential cells from liberty file).
 4. Executing ABC pass (technology mapping using ABC).
 5. Executing OPT_CLEAN pass (remove unused cells and wires).
 6. Printing statistics.
@@ -73,8 +73,8 @@ and so on:
 2.1. Executing HIERARCHY pass (managing design hierarchy).
 2.2. Executing PROC pass (convert processes to netlists).
 2.3. Executing OPT_EXPR pass (perform const folding).
-2.4. Executing OPT_CLEAN pass (remove unused cells and wires).
-2.5. Executing CHECK pass (checking for obvious problems).
+2.4. Executing CHECK pass (checking for obvious problems).
+2.5. Executing OPT_CLEAN pass (remove unused cells and wires).
 2.6. Executing OPT pass (performing simple optimizations).
 2.7. Executing FSM pass (extract and optimize FSM).
 2.8. Executing OPT pass (performing simple optimizations).
@@ -106,8 +106,8 @@ Eleven of the twenty-six are some flavour of `opt`. Yosys optimizes after every 
 rather than once at the end, because each structural change leaves behind new unused logic that
 can be thrown away.
 
-> **Version note.** Everything on this page is Yosys 0.68, as shipped in
-> `hpretl/iic-osic-tools:2026.08`. The pass names stay the same from one version to the next, but
+> **Version note.** Everything on this page is Yosys 0.71, as shipped in
+> `hpretl/iic-osic-tools:2026.11`. The pass names stay the same from one version to the next, but
 > the numbering changes. If your sub-pass numbers don't match the list above (here `2.13` is
 > `SHARE`), you're running a different version of Yosys.
 
@@ -127,7 +127,7 @@ the five does, along with `hierarchy`, which always runs first:
 | `proc` | Turns your `always` blocks into cells. Before `proc` an `always_ff` is a description of behaviour; after it, it's a multiplexer and a flip-flop. |
 | `opt` | Throws away work that isn't needed: it folds constants, deletes unreachable cells, and merges two identical cells into one. |
 | `techmap` | Splits wide cells into single-bit ones, so a 4-bit `$add` becomes a pile of one-bit gates. |
-| `dfflibmap` | Replaces every generic flip-flop with a named flip-flop from the liberty file. It touches flip-flops and nothing else. |
+| `dfflibmap` | Replaces every generic flip-flop, and every generic latch, with a named cell from the liberty file. It touches storage cells and nothing else. |
 | `abc` | Replaces everything that isn't a flip-flop with named cells from the liberty file. It handles combinational logic only. |
 
 ## How the design changes shape
@@ -189,16 +189,16 @@ The netlist is now a mix of combinational gates and flip-flops, and two differen
 as separate commands, convert them into SKY130 cells:
 
 ```
-3. Executing DFFLIBMAP pass (mapping DFF cells to sequential cells from liberty file).
+3. Executing DFFLIBMAP pass (mapping DFF/DLATCH cells to sequential cells from liberty file).
 ...
-Mapping DFF cells in module `\counter':
+Mapping DFF/DLATCH cells in module `\counter':
   mapped 4 $_DFF_PN0_ cells to \sky130_fd_sc_hd__dfrtp_1 cells.
 
 4. Executing ABC pass (technology mapping using ABC).
 ...
-ABC RESULTS:   sky130_fd_sc_hd__a31oi_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__a21oi_1 cells:        1
 ABC RESULTS:   sky130_fd_sc_hd__lpflow_isobufsrc_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__nand2_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__nand3_1 cells:        1
 ABC RESULTS:   sky130_fd_sc_hd__nand4_1 cells:        1
 ABC RESULTS:   sky130_fd_sc_hd__xnor2_1 cells:        2
 ABC RESULTS:   sky130_fd_sc_hd__xor2_1 cells:        1
@@ -242,13 +242,13 @@ lists every flip-flop shape that SKY130 has a cell for:
     \sky130_fd_sc_hd__dfrtp_1 _DFF_PN0_ (.CLK( C), .D( D), .Q( Q), .RESET_B( R));
     \sky130_fd_sc_hd__edfxtp_1 _DFFE_PP_ (.CLK( C), .D( D), .DE( E), .Q( Q));
     ...
-    unmapped dff cell: $_DFFE_PN_
+    unmapped dff/dlatch cell: $_DFFE_PN_
 ```
 
 SKY130's only enable flop, `edfxtp_1`, has no reset pin. Your counter needs both an enable and
 an asynchronous reset, and no single cell provides both, so `dfflibmap` used the reset flop and
 rebuilt the enable out of logic. That is where the four `$_MUX_` in the half-mapped design at the
-end of this page come from, and eventually the `a31oi_1`, `nand2_1` and `nand4_1` in the final
+end of this page come from, and eventually the `a21oi_1`, `nand3_1` and `nand4_1` in the final
 cell list. (These are different from the four `$_MUX_` that `techmap` produced: the `abc` inside
 `synth` had already folded those into six generic gates, as [Two ABC runs](#two-abc-runs)
 shows.)
@@ -285,10 +285,10 @@ With `dfflibmap` in place, the same design comes out as:
 
 ```
        11  148.893 cells
-        1    6.256   sky130_fd_sc_hd__a31oi_1
+        1    5.005   sky130_fd_sc_hd__a21oi_1
         4  100.096   sky130_fd_sc_hd__dfrtp_1
         1    6.256   sky130_fd_sc_hd__lpflow_isobufsrc_1
-        1    3.754   sky130_fd_sc_hd__nand2_1
+        1    5.005   sky130_fd_sc_hd__nand3_1
         1    6.256   sky130_fd_sc_hd__nand4_1
         2   17.517   sky130_fd_sc_hd__xnor2_1
         1    8.758   sky130_fd_sc_hd__xor2_1
@@ -314,17 +314,18 @@ way to quote one that is wrong by 4×. On any design with a clock, check that
 In step 4, before ABC maps anything, it loads the cell library and prints a warning:
 
 ```
-4.1. Extracting gate netlist of module `\counter' to `<abc-temp-dir>/input.blif'..
-ABC: using cached merged SCL: /tmp/yosys-liberty-scl-cache/yosys_merged_951f6b0f.scl (1 files)
+4.2. Extracting gate netlist of module `\counter' to `<abc-temp-dir>/input.blif'..
+ABC: using cached merged SCL: /tmp/yosys-liberty-scl-cache-1001/yosys_merged_6c0e0624.scl (1 files)
 ...
 ABC: + read_blif <abc-temp-dir>/input.blif
-ABC: + read_scl /tmp/yosys-liberty-scl-cache/yosys_merged_951f6b0f.scl
+ABC: + read_scl /tmp/yosys-liberty-scl-cache-1001/yosys_merged_6c0e0624.scl
 ABC: Warning: Detected 9 multi-output cells (for example, "sky130_fd_sc_hd__fa_1").
 ```
 
 ABC isn't reading the 13 MB liberty file here. The first time you run `abc -liberty` on a
 library, Yosys converts the file into ABC's own compact format, an `.scl` file, and keeps it in
-`/tmp/yosys-liberty-scl-cache/`. Every later run loads that copy instead and says so in the
+`/tmp/yosys-liberty-scl-cache-<uid>/`, where `<uid>` is your numeric user ID (`1001` in the run
+above; `id -u` prints yours). Every later run loads that copy instead and says so in the
 `using cached merged SCL` line, which is why that line is missing from the very first run after
 you start the desktop.
 
@@ -351,8 +352,8 @@ Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__ebufn_1".
 and then the totals:
 
 ```
-Library "sky130_fd_sc_hd__tt_025C_1v80" from "…tt_025C_1v80.lib" has 334 cells
-     (94 skipped: 63 seq; 13 tri-state; 18 no func; 0 dont_use; …).  Time = 0.15 sec
+Library "sky130_fd_sc_hd__tt_025C_1v80" from "…tt_025C_1v80.lib.gz" has 334 cells
+     (94 skipped: 63 seq; 13 tri-state; 18 no func; 0 dont_use; …).  Time = 0.17 sec
 ```
 
 The library has 428 cells (the next page counts them), so ABC can use 334 of them and skips the
@@ -424,7 +425,7 @@ run, so use it between any two passes you want to compare.
 - A run has six top-level steps, and one of them, `synth`, has twenty-six sub-passes of its own.
 - `proc` turns behaviour into hardware, `opt` deletes logic that isn't needed, and `techmap`
   splits wide cells into narrow ones.
-- `dfflibmap` maps flip-flops and `abc` maps combinational logic. They are separate commands, and
+- `dfflibmap` maps flip-flops (and latches) and `abc` maps combinational logic. They are separate commands, and
   forgetting `dfflibmap` made this counter's area come out 4× too small.
 - ABC's `Detected 9 multi-output cells` warning is normal output; a line starting with `ERROR:`
   means the run really failed.
